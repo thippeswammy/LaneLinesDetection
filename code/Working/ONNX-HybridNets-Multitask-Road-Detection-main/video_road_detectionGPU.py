@@ -62,7 +62,7 @@ optimized_model(model_path)  # Remove unused nodes
 providers = ['CUDAExecutionProvider', 'CPUExecutionProvider']
 roadEstimator = HybridNets(model_path, anchor_path, conf_thres=0.5, iou_thres=0.5, providers=providers)
 
-for i in range(8, 9):
+for i in range(2, 3):
     if i == 7 or i == 18:
         continue
     print("-" * 75, f"video{i}", '-' * 75)
@@ -70,11 +70,6 @@ for i in range(8, 9):
     delete_file("./FilesData/pointsR.csv")
     delete_file("./FilesData/actualPointOfLeft.csv")
     delete_file("./FilesData/actualPointOfRight.csv")
-
-    delete_file("LastLeft_X_Point.txt")
-    delete_file("LastLeft_Y_Point.txt")
-    delete_file("LastRight_X_Point.txt")
-    delete_file("LastRight_Y_Point.txt")
 
     write_frame_count_from_file("./FilesData/LastFrameCountForLeft.txt", 1)
     write_frame_count_from_file("./FilesData/LastFrameCountForRight.txt", 1)

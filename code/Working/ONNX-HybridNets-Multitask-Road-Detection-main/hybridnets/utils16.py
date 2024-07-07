@@ -433,7 +433,6 @@ def check_sudden_change(current_points, last_points, threshold=10):
             return False
     else:
         return False
-        print("Error: Last frame length is zero, cannot calculate percentage change.")
 
 
 def check_sudden_change_distance(p1, p2, p3, p4, percentage_threshold=15):

@@ -63,7 +63,7 @@ for i in range(1, 20):
         if count < 45:
             continue
         seg_map, filtered_boxes, filtered_scores = roadEstimator(new_frame)
-        combined_img_Lane_segment, combined_img_Lane_detection, FinaleOutputImage = roadEstimator.draw_2D(new_frame)
+        combined_img_Lane_segment, combined_img_Lane_detection, FinaleOutputImage,_ = roadEstimator.draw_2D(new_frame)
 
         cv2.imshow("Road Segmentation", combined_img_Lane_segment)
         cv2.imshow("Road Lanes Detections", combined_img_Lane_detection)

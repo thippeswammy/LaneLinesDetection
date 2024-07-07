@@ -5,44 +5,34 @@ from .utils import *
 
 
 class HybridNets:
-
-    def __init__(self, model_path, anchor_path, conf_thres=0.5, iou_thres=0.5, providers=['CPUExecutionProvider']):
-        # Initialize model
+    def __init__(self, model_path, anchor_path, conf_thres=0.5, iou_thres=0.5, providers=['CUDAExecutionProvider']):
         self.initialize_model(model_path, anchor_path, conf_thres, iou_thres, providers)
 
     def __call__(self, image):
         return self.estimate_road(image)
 
     def initialize_model(self, model_path, anchor_path, conf_thres=0.5, iou_thres=0.5,
-                         providers=['CPUExecutionProvider']):
+                         providers=['CUDAExecutionProvider']):
         self.session = onnxruntime.InferenceSession(model_path, providers=providers)
         self.conf_thres = conf_thres
         self.iou_thres = iou_thres
 
-        # Read the anchors from the file
         self.anchors = np.squeeze(np.load(anchor_path))
 
-        # Get model info
         self.get_input_details()
         self.get_output_details()
 
     def estimate_road(self, image):
         input_tensor = self.prepare_input(image)
-        # Perform inference on the image
         outputs = self.inference(input_tensor)
-        # Process output data
         self.seg_map, self.filtered_boxes, self.filtered_scores = self.process_output(outputs)
         return self.seg_map, self.filtered_boxes, self.filtered_scores
 
     def prepare_input(self, image):
         self.img_height, self.img_width = image.shape[:2]
-
         input_img = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
-
-        # Resize input image
         input_img = cv2.resize(input_img, (self.input_width, self.input_height))
 
-        # Scale input pixel values to -1 to 1
         mean = [0.485, 0.456, 0.406]
         std = [0.229, 0.224, 0.225]
         input_img = ((input_img / 255.0 - mean) / std)
@@ -56,10 +46,8 @@ class HybridNets:
         return outputs
 
     def process_output(self, outputs):
-        # Process segmentation map
         seg_map = np.squeeze(np.argmax(outputs[self.output_names.index("segmentation")], axis=1))
 
-        # Process detections
         scores = np.squeeze(outputs[self.output_names.index("classification")])
         boxes = np.squeeze(outputs[self.output_names.index("regression")])
 
@@ -70,15 +58,12 @@ class HybridNets:
     def process_detections(self, scores, boxes):
         transformed_boxes = transform_boxes(boxes, self.anchors)
 
-        # Filter out low score detections
         filtered_boxes = transformed_boxes[scores > self.conf_thres]
         filtered_scores = scores[scores > self.conf_thres]
 
-        # Resize the boxes with image size
         filtered_boxes[:, [0, 2]] *= self.img_width / self.input_width
         filtered_boxes[:, [1, 3]] *= self.img_height / self.input_height
 
-        # Perform nms filtering
         filtered_boxes, filtered_scores = nms_fast(filtered_boxes, filtered_scores, self.iou_thres)
 
         return filtered_boxes, filtered_scores
@@ -128,14 +113,12 @@ if __name__ == '__main__':
     model_path = "../models/hybridnets_384x512/hybridnets_384x512.onnx"
     anchor_path = "../models/hybridnets_384x512/anchors_384x512.npy"
 
-    # Initialize pose estimator
-    optimized_model(model_path)  # Remove unused nodes
+    optimized_model(model_path)
     roadEstimator = HybridNets(model_path, anchor_path, conf_thres=0.5, iou_thres=0.5,
                                providers=['CUDAExecutionProvider', 'CPUExecutionProvider'])
 
     img = imread_from_url("https://github.com/datvuthanh/HybridNets/blob/main/demo/image/1.jpg?raw=true")
 
-    # Update pose estimator
     seg_map, filtered_boxes, filtered_scores = roadEstimator(img)
 
     combined_img = roadEstimator.draw_all(img)

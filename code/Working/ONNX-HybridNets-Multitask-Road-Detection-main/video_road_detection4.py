@@ -6,17 +6,26 @@ import numpy as np
 import torch
 from ultralytics import YOLO
 import multiprocessing
-
 from websocket import frame_buffer
 
 from hybridnets import HybridNets, optimized_model
-
-result_queue = multiprocessing.Queue()
 
 
 def delete_file(filename):
     if os.path.exists(filename):
         os.remove(filename)
+
+
+def write_Multi_Val(filename="", vals=None):
+    if vals is None:
+        vals = []
+    s = ""
+    for val in vals:
+        s = s + str(val) + str(",")
+    s = s[:-1]
+    with open(filename, 'w') as file:
+        file.write(str(s))
+    file.close()
 
 
 def write_frame_count_from_file(filename="./FilesData/LastFrameCount.txt", val=1):
@@ -26,16 +35,12 @@ def write_frame_count_from_file(filename="./FilesData/LastFrameCount.txt", val=1
 
 
 def AddingSubImages(subImage, mainImage, place="TL"):
-    # Ensure subImage is a 3-channel color image
     if len(subImage.shape) == 2:
         subImage = cv2.cvtColor(subImage, cv2.COLOR_GRAY2BGR)
 
-    # Resize subImage to half its original dimensions
     bird_h, bird_w = subImage.shape[:2]
     subImage = cv2.resize(subImage, (bird_w // 2, bird_h // 2))
     bird_h, bird_w = subImage.shape[:2]
-
-    # Define position to place bird's eye view image on the regular image
 
     X_OffSet = 0
     Y_OffSet = 0
@@ -67,20 +72,14 @@ def AddingSubImages(subImage, mainImage, place="TL"):
 model_path = "./models/hybridnets_384x512/hybridnets_384x512.onnx"
 anchor_path = "models/hybridnets_384x512/anchors_384x512.npy"
 optimized_model(model_path)  # Remove unused nodes
-roadEstimator = HybridNets(model_path, anchor_path, conf_thres=0.5, iou_thres=0.5)
-
-
-def YoloModelLoading():
-    device = 'cuda' if torch.cuda.is_available() else 'cpu'
-    print(f'Using device: {device}')
-
-    # Load the model
-    ZebraCrossingModel = YOLO(
-        "F:\RunningProjects\LaneLinesDetection\code\Working\ONNX-HybridNets-Multitask-Road-Detection-main\models/ZebraCrossingTrain.pt")
-    PersonModel = YOLO(
-        "F:\RunningProjects\LaneLinesDetection\code\Working\ONNX-HybridNets-Multitask-Road-Detection-main\models/PersonTrain.pt")
-
-    return ZebraCrossingModel, PersonModel
+roadEstimator = HybridNets(model_path, anchor_path, conf_thres=0.5, iou_thres=0.5,
+                           providers=['CUDAExecutionProvider', 'CPUExecutionProvider'])
+ZebraCrossingModel = YOLO(
+    "F:\RunningProjects\LaneLinesDetection\code\Working\ONNX-HybridNets-Multitask-Road-Detection-main\models"
+    "/ZebraCrossingTrain.pt")
+PersonModel = YOLO(
+    "F:\RunningProjects\LaneLinesDetection\code\Working\ONNX-HybridNets-Multitask-Road-Detection-main\models"
+    "/PersonTrain.pt")
 
 
 def FileHandling():
@@ -89,30 +88,16 @@ def FileHandling():
     delete_file("./FilesData/actualPointOfLeft.csv")
     delete_file("./FilesData/actualPointOfRight.csv")
 
-    delete_file("LastLeft_X_Point.txt")
-    delete_file("LastLeft_Y_Point.txt")
-    delete_file("LastRight_X_Point.txt")
-    delete_file("LastRight_Y_Point.txt")
+    delete_file("./FilesData/LastLeft_X_Point.txt")
+    delete_file("./FilesData/LastLeft_Y_Point.txt")
+    delete_file("./FilesData/LastRight_X_Point.txt")
+    delete_file("./FilesData/LastRight_Y_Point.txt")
 
     write_frame_count_from_file("./FilesData/LastFrameCountForLeft.txt", 1)
     write_frame_count_from_file("./FilesData/LastFrameCountForRight.txt", 1)
-
-
-def YoloModelProcessing(source, models, device="cuda"):
-    # global annotated_image2
-    annotated_image1 = []
-    results1 = models[0].predict(source, conf=0.75, device=device)
-    for result in results1:
-        annotated_image1 = result.plot()
-
-    # results2 = models[1].predict(source, conf=0.75, device=device)
-    # for result in results2:
-    #     annotated_image2 = result.plot()
-    if len(results1) > 0:
-        result_queue.put(annotated_image1)
-    else:
-        result_queue.put(source)
-    # return annotated_image1
+    read_Multi_Val_ = [0 for cc in range(50)]
+    write_Multi_Val("./FilesData/LeftLaneMultiPoints.txt", read_Multi_Val_)
+    write_Multi_Val("./FilesData/RightLaneMultiPoints.txt", read_Multi_Val_)
 
 
 def OnnxProcessing(newFrameImg):
@@ -123,13 +108,14 @@ def OnnxProcessing(newFrameImg):
     newFrameImg = AddingSubImages(subImage=Lane_detection_img, mainImage=newFrameImg, place="TR")
     newFrameImg = AddingSubImages(subImage=Finale_output_img, mainImage=newFrameImg, place="BL")
     newFrameImg = AddingSubImages(subImage=not_added, mainImage=newFrameImg, place="BR")
-    result_queue.put(newFrameImg)
-    # return newFrameImg
+    # Results_.append(newFrameImg)
+    # cv2.imshow("all", newFrameImg)
+    return newFrameImg
 
 
-def run(count, Models):
+def run(count):
     FileHandling()
-    if count <= 17:
+    if count <= 16:
         cap = cv2.VideoCapture(f"F:/RunningProjects/LaneLinesDetection/InputVideo/video{count}.mp4")
     else:
         cap = cv2.VideoCapture(f"F:/RunningProjects/LaneLinesDetection/InputVideo/video{count}.mov")
@@ -145,7 +131,7 @@ def run(count, Models):
 
     cv2.namedWindow("imgY", cv2.WINDOW_NORMAL)
     cv2.namedWindow("all", cv2.WINDOW_NORMAL)
-
+    time = 0
     while cap.isOpened():
         if cv2.waitKey(1) == ord('q'):
             break
@@ -155,44 +141,28 @@ def run(count, Models):
                 break
         except:
             continue
+        # time += 1
+        # if time < 50:
+        #     continue
+        imgO = OnnxProcessing(new_frame)
+        imgY = YoloModelProcessing(new_frame, Models)
 
-        # imgO = OnnxProcessing(new_frame)
-        # imgY = YoloModelProcessing(new_frame, Models)
-        # global Results_
-        # Results_=[]
-        result_queue.empty()
-        process1 = multiprocessing.Process(target=OnnxProcessing(new_frame))
-        process2 = multiprocessing.Process(target=YoloModelProcessing(new_frame, Models))
-        # Start the processes
-        process1.start()
-        process2.start()
+        cv2.imshow("all", imgO)
+        # cv2.waitKey(0)
+        cv2.imshow("imgY", imgY)
+        print("[", time, "]")
 
-        # Wait for both processes to complete
-        process1.join()
-        process2.join()
-        #
-        # imgO = Results_[0]
-        # imgY = Results_[1]
-        Results_ = []
-        while not result_queue.empty():
-            Results_.append(result_queue.get())
-        cv2.imshow("all", Results_[0])
-        if len(Results_) > 1:
-            cv2.imshow("imgY", Results_[1])
-        else:
-            cv2.imshow("imgY", Results_[0])
-        out4.write(Results_[0])
-        out5.write(Results_[0])
-    out4.release()
+        out5.write(imgO)
+        out4.write(imgY)
     out5.release()
+    out4.release()
 
 
 if __name__ == "__main__":
-    Model1, Model2 = YoloModelLoading()
-    for i in range(1, 2):
-        # print("-" * 75, f"video{count}", '-' * 75)
-        Start = time.time()
-        if i == 18:
+    for i in range(7, 8):
+        if 3 <= i <= 6:
             continue
-        run(i, [Model1, Model2])
+        print("-" * 80, f"video{i}", '-' * 80)
+        Start = time.time()
+        run(i)
         print("<=" * 40, (time.time() - Start), "=>" * 40)

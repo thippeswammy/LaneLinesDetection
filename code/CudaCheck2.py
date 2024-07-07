@@ -4,7 +4,7 @@ import tensorflow as tf
 # Check if CUDA is available
 print("CUDA available:", torch.cuda.is_available())
 
-print(len(tf.config.list_physical_devices('GPU'))>0)
+print(len(tf.config.list_physical_devices('GPU')) > 0)
 
 # Get TensorFlow build information
 build_info = tf.sysconfig.get_build_info()

@@ -1,7 +1,10 @@
 import os
 import cv2
 import csv
+import copy
 import time
+import random
+import itertools
 import numpy as np
 from sympy import re
 from PIL import Image
@@ -63,11 +66,14 @@ def checkIsLeftSide(x, y, points_x_y, MinHeight, MaxHeight):
         return False
 
 
-def generate_lane_line_points(left_fit, right_fit, LeftPloty, RightPloty):
+def generate_lane_line_points(left_fit, right_fit, LeftPloty, RightPloty=None):
     try:
         left_fitx = left_fit[0] * LeftPloty ** 2 + left_fit[1] * LeftPloty + left_fit[2]
-        right_fitx = right_fit[0] * RightPloty ** 2 + right_fit[1] * RightPloty + right_fit[2]
-        return left_fitx, right_fitx
+        if not RightPloty is None:
+            right_fitx = right_fit[0] * RightPloty ** 2 + right_fit[1] * RightPloty + right_fit[2]
+            return left_fitx, right_fitx
+        else:
+            return left_fitx
     except TypeError:
         print('The function failed to fit a line!')
 
@@ -107,6 +113,18 @@ def read_val(filename=""):
     return int(val)
 
 
+def write_frame_count_from_file(filename="", val=""):
+    with open(filename, 'w') as file:
+        file.write(str(val))
+    file.close()
+
+
+def write_val(filename="", val=""):
+    with open(filename, 'w') as file:
+        file.write(str(val))
+    file.close()
+
+
 def read_Multi_Val(filename=""):
     vals = []
     if os.path.exists(filename):
@@ -129,57 +147,6 @@ def write_Multi_Val(filename="", val=[]):
     file.close()
 
 
-def write_frame_count_from_file(filename="", val=""):
-    with open(filename, 'w') as file:
-        file.write(str(val))
-    file.close()
-
-
-def write_val(filename="", val=""):
-    with open(filename, 'w') as file:
-        file.write(str(val))
-    file.close()
-
-
-def DrawingLineCurveLine(point1, point2, background_image, angle=180):
-    average_points = (point1 + point2) / 2
-
-    # Fit a curve through the average points
-    coefficients = np.polyfit(average_points[:, 0], average_points[:, 1], deg=2)  # Quadratic fit
-    x_values = np.linspace(min(average_points[:, 0]), max(average_points[:, 0]), 100)
-    y_values = np.polyval(coefficients, x_values)
-
-    # Rotate the background image
-    rotated_background = ndimage.rotate(background_image, angle)  # Specify the angle of rotation
-
-    # Plotting with rotated background image
-    fig, ax = plt.subplots()
-    ax.imshow(rotated_background,
-              extent=[0, rotated_background.shape[1], 0,
-                      rotated_background.shape[0]])  # Adjust extent based on image size
-    ax.plot(point1[:, 0], point1[:, 1], '-o', label='Line 1')
-    ax.plot(point2[:, 0], point2[:, 1], '-o', label='Line 2')
-    ax.plot(average_points[:, 0], average_points[:, 1], '-o', label='Average Points')
-    ax.plot(x_values, y_values, label='Smooth Curve')
-    ax.set_xlabel('X')
-    ax.set_ylabel('Y')
-    ax.set_title('Smooth Curve Between Nearly Parallel Lines')
-    ax.legend()
-    ax.grid(True)
-    ax.invert_yaxis()  # To match the image coordinate system
-    plt.show()
-    return x_values, y_values, background_image
-
-
-def interpolate_points(Point1, Point2):
-    y_coordinate1 = Point1[:, 1]
-    y_coordinate2 = Point2[:, 1]
-    common_y_coordinate = np.intersect1d(y_coordinate1, y_coordinate2)
-    x_coordinate1 = np.interp(common_y_coordinate, Point1[:, 1][::-1], Point1[:, 0][::-1])
-    x_coordinate2 = np.interp(common_y_coordinate, Point2[:, 1][::-1], Point2[:, 0][::-1])
-    return np.column_stack((x_coordinate1, common_y_coordinate)), np.column_stack((x_coordinate2, common_y_coordinate))
-
-
 def isAroundCircle(x1, y1, x2, y2, Min_x=0, Mid_y=0, radius=3, CenterCheck=True):
     if x1 == -1 or x2 == -1 or y1 == -1 or y2 == -1:
         return False
@@ -192,59 +159,6 @@ def isAroundCircle(x1, y1, x2, y2, Min_x=0, Mid_y=0, radius=3, CenterCheck=True)
         pass
     result = ((x1 - x2) ** 2 + (y1 - y2) ** 2) ** 0.5
     return result <= radius
-
-
-def DrawingLineCurveLineCV(LeftPoint1, LeftPoint2, RightPoint1, RightPoint2, background_image, angle=0):
-    LeftPoint1, LeftPoint2 = interpolate_points(LeftPoint1, LeftPoint2)
-    RightPoint1, RightPoint2 = interpolate_points(RightPoint1, RightPoint2)
-
-    LeftAverage_points = np.mean([LeftPoint1, LeftPoint2], axis=0)
-    RightAverage_points = np.mean([RightPoint1, RightPoint2], axis=0)
-
-    # Fit a curve through the average points
-    LeftCoefficients = np.polyfit(LeftAverage_points[:, 0], LeftAverage_points[:, 1], deg=2)  # Quadratic fit
-    RightCoefficients = np.polyfit(RightAverage_points[:, 0], RightAverage_points[:, 1], deg=2)  # Quadratic fit
-    L_x_values = np.linspace(min(LeftAverage_points[:, 0]), max(LeftAverage_points[:, 0]), 100)
-    R_x_values = np.linspace(min(RightAverage_points[:, 0]), max(RightAverage_points[:, 0]), 100)
-    L_y_values = np.polyval(LeftCoefficients, L_x_values)
-    R_y_values = np.polyval(RightCoefficients, R_x_values)
-
-    # # Rotate the background image
-    # Center = (background_image.shape[1] // 2, background_image.shape[0] // 2)  # Calculate Center of image
-    # rotation_matrix = cv2.getRotationMatrix2D(Center, angle, 1.0)
-    # rotated_background = cv2.warpAffine(background_image, rotation_matrix,
-    #                                     (background_image.shape[1], background_image.shape[0]))
-
-    # Convert background image to RGB format (for compatibility with cv2)
-    # background_image_rgb = cv2.cvtColor(background_image, cv2.COLOR_BGR2RGB)
-
-    # Create an empty background_image for plotting
-
-    # Plot lines and curve on the background_image
-    cv2.polylines(background_image, [LeftPoint1.astype(int)], isClosed=False, color=(255, 0, 0), thickness=1)
-    cv2.polylines(background_image, [RightPoint1.astype(int)], isClosed=False, color=(255, 0, 0), thickness=1)
-    cv2.polylines(background_image, [LeftPoint2.astype(int)], isClosed=False, color=(0, 255, 0), thickness=1)
-    cv2.polylines(background_image, [RightPoint2.astype(int)], isClosed=False, color=(0, 255, 0), thickness=1)
-    cv2.polylines(background_image, [LeftAverage_points.astype(int)], isClosed=False, color=(0, 0, 255), thickness=1)
-    cv2.polylines(background_image, [RightAverage_points.astype(int)], isClosed=False, color=(0, 0, 255), thickness=1)
-
-    # Plot curve
-    # Left_curve_points = np.column_stack((L_x_values.astype(int), L_y_values.astype(int)))
-    # Right_curve_points = np.column_stack((R_x_values.astype(int), R_y_values.astype(int)))
-    # for i in range(len(Left_curve_points) - 1):
-    #     cv2.line(background_image, tuple(Left_curve_points[i]), tuple(Left_curve_points[i + 1]), (255, 255, 255),
-    #              thickness=2)
-    # for i in range(len(Right_curve_points) - 1):
-    #     cv2.line(background_image, tuple(Right_curve_points[i]), tuple(Right_curve_points[i + 1]), (255, 255, 255),
-    #              thickness=2)
-
-    LeftRegion_X_Y = []
-    RightRegion_X_Y = []
-    for i in range(len(L_y_values)):
-        LeftRegion_X_Y.append([L_x_values[i], L_y_values[i]])
-    for i in range(len(R_y_values)):
-        RightRegion_X_Y.append([R_x_values[i], R_y_values[i]])
-    return LeftRegion_X_Y, RightRegion_X_Y, background_image
 
 
 def checkAbove(seg_map, y, x, position="mid"):
@@ -261,17 +175,11 @@ def checkAbove(seg_map, y, x, position="mid"):
 def check_sudden_change(current_points, last_points, threshold=10):
     current_length = len(current_points)
     last_length = len(last_points)
-
-    # Check if the last length is not zero to avoid division by zero
     if last_length > 0:
-        # Calculate the percentage change
         change_percentage = abs(current_length - last_length) / last_length * 100
-        # Print an error message if the change exceeds the threshold
         if change_percentage > threshold:
-            # print(f"Error: Sudden change in the length of points detected. Change: {change_percentage:.2f}%")
             return True
         else:
-            # print(f"Length change is within acceptable limits. Change: {change_percentage:.2f}%")
             return False
     else:
         return False
@@ -287,63 +195,88 @@ def check_sudden_change_distance(p1, p2, p3, p4, percentage_threshold=15):
     return percentage_change > percentage_threshold
 
 
-def plot_with_opencv(LaneName="", val=0):
-    # Create a blank image
-    read_Multi_Vals_ = read_Multi_Val(
-        f"F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/{LaneName}MultiPoints.txt")
+def LaneEq(LanePoints_x_y, bottomPoints, midPoint):
+    LanePoints_x_y = np.array(LanePoints_x_y)
+    LaneLine_fit = np.polyfit(LanePoints_x_y[:, 1], LanePoints_x_y[:, 0], 2)
+    lane_polt_y = np.array([range(bottomPoints[1], midPoint[1] + 30, -1)])
+    lane_fitx = generate_lane_line_points(LaneLine_fit, None, lane_polt_y, None, )
+    lane_inds = np.concatenate(lane_fitx)
+    slope = 2 * LaneLine_fit[0] * midPoint[1] + LaneLine_fit[1]
+    return slope
 
-    read_Multi_Vals_ = read_Multi_Vals_[1:]
-    read_Multi_Vals_.append(val)
 
-    write_Multi_Val(
-        f"F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/{LaneName}MultiPoints.txt",
-        read_Multi_Vals_)
+def componentAnalys(img, leftPoints, midPointLeft, min_area=75):
+    AllLanesPoints = []
+    Slope = []
+    analysis = cv2.connectedComponentsWithStats(img, 4, cv2.CV_32S)
+    (totalLabels, label_ids, values, centroids) = analysis
+    output = np.zeros((img.shape[0], img.shape[1]), dtype="uint8")
+    for label in range(1, totalLabels):
+        area = values[label, cv2.CC_STAT_AREA]
+        if min_area <= area:
+            mask = (label_ids == label)
+            output[mask] = 255
+            indices = np.nonzero(mask)
+            AllLanesPoints.append(np.column_stack(indices).tolist())
+    for LanePoints in AllLanesPoints:
+        try:
+            Slope.append(LaneEq(LanePoints, leftPoints, midPointLeft))
+        except Exception as e:
+            print('An error occurred at : componentAnalys2', e)
+    return output.astype('uint8'), AllLanesPoints, Slope
 
-    plot_image = np.zeros((400, 600, 3), dtype=np.uint8)
 
-    # min_val = min(read_Multi_Vals_)
-    # for i in range(len(read_Multi_Vals_)):
-    #     read_Multi_Vals_[i]=read_Multi_Vals_[i]-min_val+1
+def calculate_distance_x(points1, points2):
+    distances = []
+    for point1 in points1:
+        min_dist = np.min(np.abs(np.array(points2)[:, 1] - point1[1]))  # Calculate x-axis distances
+        distances.append(min_dist)
+    return np.mean(distances)
 
-    min_val = min(read_Multi_Vals_)
-    max_val = max(read_Multi_Vals_)
-    normalized_vals = [int(val / max_val * (plot_image.shape[0] - 100)) for val in read_Multi_Vals_]
 
-    plot_origin = (50, plot_image.shape[0] - 50)
-    plot_width = 500
-    plot_height = plot_image.shape[0] - 100
+def calculate_all_distances(AllLanesPoints):
+    num_lines = len(AllLanesPoints)
+    distance_matrix = np.zeros((num_lines, num_lines))
+    for i, j in itertools.combinations(range(num_lines), 2):
+        dist = calculate_distance_x(AllLanesPoints[i], AllLanesPoints[j])
+        distance_matrix[i, j] = dist
+        distance_matrix[j, i] = dist
+    return distance_matrix
 
-    for i in range(1, len(normalized_vals)):
-        cv2.line(plot_image,
-                 (plot_origin[0] + (i - 1) * plot_width // 50, plot_origin[1] - normalized_vals[i - 1]),
-                 (plot_origin[0] + i * plot_width // 50, plot_origin[1] - normalized_vals[i]),
-                 (255, 255, 255), 2)
 
-    font = cv2.FONT_HERSHEY_SIMPLEX
-    cv2.putText(plot_image, LaneName, (plot_image.shape[1] // 2 - 80, 30), font, 1, (255, 255, 255), 2)
-    # cv2.putText(plot_image, 'Value', (plot_image.shape[1] // 2 - 50, plot_image.shape[0] - 10), font, 1,
-    #             (255, 255, 255), 2)
-    cv2.putText(plot_image, 'L-R', (10, plot_image.shape[0] // 2), font, 1, (255, 255, 255), 2, cv2.LINE_AA)
-
-    cv2.line(plot_image, plot_origin, (plot_origin[0], plot_origin[1] - plot_height), (255, 255, 255), 2)
-    cv2.line(plot_image, plot_origin, (plot_origin[0] + plot_width, plot_origin[1]), (255, 255, 255), 2)
-
-    cv2.putText(plot_image, str(min_val) + " L", (10, plot_origin[1]), font, 0.5, (255, 255, 255), 1)
-    cv2.putText(plot_image, str(max_val) + " R", (10, plot_origin[1] - plot_height), font, 0.5, (255, 255, 255), 1)
-
-    cv2.imshow(f'Histogram Plot {LaneName}', plot_image)
-
+def plot_with_opencv(shape, LaneNames=[""], vals=[0]):
+    colors = [[255, 0, 0], [0, 0, 255]]
+    plot_height = 50
+    plot_width = shape[1]
+    line_thickness = 2
+    plot_image = np.zeros((plot_height, plot_width, 3), dtype=np.uint8)
+    try:
+        font = cv2.FONT_HERSHEY_SIMPLEX
+        for idx, (LaneName, val) in enumerate(zip(LaneNames, vals)):
+            read_Multi_Vals_ = read_Multi_Val(f"./FilesData/{LaneName}MultiPoints.txt")
+            read_Multi_Vals_ = read_Multi_Vals_[1:]
+            read_Multi_Vals_.append(val)
+            write_Multi_Val(f"./FilesData/{LaneName}MultiPoints.txt", read_Multi_Vals_)
+            for i in range(1, len(read_Multi_Vals_)):
+                if read_Multi_Vals_[i] != 0:
+                    cv2.circle(plot_image, (read_Multi_Vals_[i], len(read_Multi_Vals_) - i), 2, color=colors[idx],
+                               thickness=2)
+    except Exception as e:
+        print(f"An error occurred at plot_with_opencv: {e}")
+        pass
+    return plot_image
 
 
 def process_points(seg_map, y, StartingLeftX, StartingRightX, FirstLeft_X, FirstRight_X, mid_X, mid_Y,
                    LeftLinePoints_x_y_Found, RightLinePoints_x_y_Found, LongLeft_X, LongLeft_Y,
                    LongRight_X, LongRight_Y, density, Thickness, LLPXYFL, RLPXYFL):
-    Yrange = seg_map.shape[0] - len(LeftLastTimeDetectedLinePoints_X_Y)
+    Yrange = seg_map.shape[0] - len(LeftLastDetectedLinePoints_X_Y)
     indL, indR = seg_map.shape[0] - y, seg_map.shape[0] - y
-    LeftCount = RightCount = 0
+    LeftCount = 0
+    RightCount = 0
     for x in range(StartingLeftX - 1, -1, -1):
         if seg_map[y][x] == 2:
-            if ((len(LeftLinePoints_x_y_Found) < density and int(seg_map.shape[0] * 0.85) < y < seg_map.shape[0]) or
+            if ((len(LeftLinePoints_x_y_Found) < density and int(seg_map.shape[0] * 0.5) < y < seg_map.shape[0]) or
                     (len(LeftLinePoints_x_y_Found) == 0) and checkAbove(seg_map, y, x, "Left")):
                 if FirstLeft_X == -1:
                     LongLeft_X = x
@@ -379,9 +312,9 @@ def process_points(seg_map, y, StartingLeftX, StartingRightX, FirstLeft_X, First
                 LongRight_Y = y
                 RightCount += 1
                 RightLinePoints_x_y_Found.insert(ind, [x, y])
-            elif (indL < len(LeftLastTimeDetectedLinePoints_X_Y) and
-                  isAroundCircle(x, y, LeftLastTimeDetectedLinePoints_X_Y[indL][0],
-                                 LeftLastTimeDetectedLinePoints_X_Y[indL][1], radius=3)):
+            elif (indL < len(LeftLastDetectedLinePoints_X_Y) and
+                  isAroundCircle(x, y, LeftLastDetectedLinePoints_X_Y[indL][0],
+                                 LeftLastDetectedLinePoints_X_Y[indL][1], radius=3)):
                 if FirstLeft_X == -1:
                     LongLeft_X = x
                 if LeftCount < Thickness:
@@ -391,11 +324,10 @@ def process_points(seg_map, y, StartingLeftX, StartingRightX, FirstLeft_X, First
                     LeftLinePoints_x_y_Found.append([x, y])
             else:
                 LLPXYFL.append([x, y])
-        # Iterate from mid_X to the end of the row
 
     for x in range(StartingRightX, seg_map.shape[1]):
         if seg_map[y][x] == 2:
-            if (len(RightLinePoints_x_y_Found) < density and int(seg_map.shape[0] * 0.85) < y < seg_map.shape[0]) or (
+            if (len(RightLinePoints_x_y_Found) < density and int(seg_map.shape[0] * 0.5) < y < seg_map.shape[0]) or (
                     len(RightLinePoints_x_y_Found) == 0) and checkAbove(seg_map, y, x, "Right"):
                 if FirstRight_X == -1:
                     LongRight_X = x
@@ -431,9 +363,9 @@ def process_points(seg_map, y, StartingLeftX, StartingRightX, FirstLeft_X, First
                 LongLeft_Y = y
                 LeftCount += 1
                 LeftLinePoints_x_y_Found.insert(ind, [x, y])
-            elif (indR < len(RightLastTimeDetectedLinePoints_X_Y) and
-                  isAroundCircle(x, y, RightLastTimeDetectedLinePoints_X_Y[indR][0],
-                                 RightLastTimeDetectedLinePoints_X_Y[indR][1], radius=3)):
+            elif (indR < len(RightLastDetectedLinePoints_X_Y) and
+                  isAroundCircle(x, y, RightLastDetectedLinePoints_X_Y[indR][0],
+                                 RightLastDetectedLinePoints_X_Y[indR][1], radius=3)):
                 if FirstRight_X == -1:
                     LongRight_X = x
                 if RightCount < Thickness:
@@ -443,103 +375,12 @@ def process_points(seg_map, y, StartingLeftX, StartingRightX, FirstLeft_X, First
                     RightLinePoints_x_y_Found.append([x, y])
             else:
                 RLPXYFL.append([x, y])
-
-        # LLP, RLP = [], []
-        # for i in LeftLinePoints_x_y_Found[-1::-1]:
-        #     if i[1] == y:
-        #         LLP.append(i[0])
-        #     else:
-        #         break
-        # for i in RightLinePoints_x_y_Found[-1::-1]:
-        #     if i[1] == y:
-        #         RLP.append(i[0])
-        #     else:
-        #         break
-        # if check_sudden_change_distance(LLP[0],y,RLP[0],y,percentage_threshold=10):
-        #     for i in range(len(LeftLinePoints_x_y_Found),len(LLP)):
-        #         if i[1]==y:
-
-        # LastRight_X_POINT
-        pass
-    # if LeftCount > Thickness:
-    #     print(LeftLinePoints_x_y_Found, LongLeft_X, "L")
-    #     cv2.waitKey(0)
-    # if RightCount > Thickness:
-    #     print(RightLinePoints_x_y_Found, LongRight_X, "R")
-    #     cv2.waitKey(0)
-    # If the circle condition is not met, modify LeftLinePoints_x_y_Found and seg_map
-
-    if 1 == 0 and isAroundCircle(LongLeft_X, LongLeft_Y, LongRight_X, LongRight_Y, mid_X, mid_Y,
-                                 radius=int((y / seg_map.shape[0] * 0.85) * 100), CenterCheck=False):
-        return (process_points(seg_map=seg_map, y=y, StartingLeftX=FirstLeft_X,
-                               StartingRightX=StartingRightX,
-                               FirstLeft_X=-1, FirstRight_X=-1, mid_X=mid_X, mid_Y=mid_Y,
-                               LeftLinePoints_x_y_Found=LeftLinePoints_x_y_Found,
-                               RightLinePoints_x_y_Found=RightLinePoints_x_y_Found, LongLeft_X=LongLeft_X - 1,
-                               LongLeft_Y=FirstLeft_X - 1, LongRight_X=LongRight_X, LongRight_Y=LongRight_Y,
-                               density=density,
-                               Thickness=Thickness) or process_points(seg_map=seg_map, y=y,
-                                                                      StartingLeftX=StartingLeftX,
-                                                                      StartingRightX=FirstRight_X,
-                                                                      FirstLeft_X=-1, FirstRight_X=-1, mid_X=mid_X,
-                                                                      mid_Y=mid_Y,
-                                                                      LeftLinePoints_x_y_Found=LeftLinePoints_x_y_Found,
-                                                                      RightLinePoints_x_y_Found=RightLinePoints_x_y_Found,
-                                                                      LongLeft_X=LongLeft_X,
-                                                                      LongLeft_Y=LongLeft_Y,
-                                                                      LongRight_X=FirstRight_X + 1,
-                                                                      LongRight_Y=LongRight_Y,
-                                                                      density=density,
-                                                                      Thickness=Thickness))
-
-    if 1 == 0 and seg_map.shape[0] * 0.85 < y < seg_map.shape[0]:
-        if isAroundCircle(LongLeft_X, LongLeft_Y, LongRight_X, LongRight_Y, mid_X, mid_Y,
-                          radius=int((y / seg_map.shape[0] * 0.85) * 100), CenterCheck=False):
-            LastLeftX_value = -1
-            while True:
-                if len(LeftLinePoints_x_y_Found) > 0 and LeftLinePoints_x_y_Found[-1][1] == y:
-                    [x, y] = LeftLinePoints_x_y_Found.pop()
-                    if LastLeftX_value == -1:
-                        LastLeftX_value = x
-                    # seg_map[y][x] = 1
-                else:
-                    if len(LeftLinePoints_x_y_Found) == 0:
-                        LongLeft_X = -1
-                    else:
-                        LongLeft_X = LeftLinePoints_x_y_Found[-1][0]
-                    break
-            LastRightX_value = -1
-            while True:
-                if len(RightLinePoints_x_y_Found) > 0 and RightLinePoints_x_y_Found[-1][1] == y:
-                    [x, y] = RightLinePoints_x_y_Found.pop()
-                    if LastRightX_value == -1:
-                        LastRightX_value = x
-                    # seg_map[y][x] = 1
-                else:
-                    if len(RightLinePoints_x_y_Found) == 0:
-                        LongRight_X = -1;
-                    else:
-                        LongRight_X = RightLinePoints_x_y_Found[-1][0]
-                    break
-            return process_points(seg_map=seg_map, y=y, StartingLeftX=LastLeftX_value,
-                                  StartingRightX=LastRightX_value + 1,
-                                  FirstLeft_X=-1, FirstRight_X=-1, mid_X=mid_X, mid_Y=mid_Y,
-                                  LeftLinePoints_x_y_Found=LeftLinePoints_x_y_Found,
-                                  RightLinePoints_x_y_Found=RightLinePoints_x_y_Found, LongLeft_X=LongLeft_X,
-                                  LongLeft_Y=LongLeft_Y, LongRight_X=LongRight_X, LongRight_Y=LongRight_Y,
-                                  density=density,
-                                  Thickness=Thickness)
-
     return LongLeft_X, LongLeft_Y, FirstLeft_X, LongRight_X, LongRight_Y, FirstRight_X, LeftLinePoints_x_y_Found, RightLinePoints_x_y_Found, seg_map, LLPXYFL, RLPXYFL
 
 
 def util_draw_seg(seg_map, image, alpha=0.5):
-    global LeftLastTimeDetectedLinePoints_X_Y, RightLastTimeDetectedLinePoints_X_Y, LastLeft_X_POINT, LastLeft_Y_POINT
+    global LeftLastDetectedLinePoints_X_Y, RightLastDetectedLinePoints_X_Y, LastLeft_X_POINT, LastLeft_Y_POINT
     global LastRight_X_POINT, LastRight_Y_POINT
-    global IsShiftingLeft, IsShiftingRight
-
-    IsShiftingLeft = IsShiftingRight = False
-
     color_seg_map = cv2.resize(image, (seg_map.shape[1], seg_map.shape[0]))
 
     midPointRight = [int(color_seg_map.shape[1] * 0.563), int(color_seg_map.shape[0] * 0.625)]
@@ -549,60 +390,44 @@ def util_draw_seg(seg_map, image, alpha=0.5):
 
     FinaleOutputImage = color_seg_map.copy()
 
-    LeftLaneEdgePonitsGeneratedXY, _FinaleOutputImage = draw_line_and_points(leftPoints, midPointLeft,
-                                                                             FinaleOutputImage)
-    RightLaneEdgePointsGeneratedXY, _FinaleOutputImage = draw_line_and_points(rightPoints, midPointRight,
-                                                                              FinaleOutputImage)
+    LeftConstantLinePoints_x_yT, _FinaleOutputImage = draw_line_and_points(leftPoints, midPointLeft, FinaleOutputImage)
+    RightConstantLinePoints_x_yT, _FinaleOutputImage = draw_line_and_points(rightPoints, midPointRight,
+                                                                            FinaleOutputImage)
 
+    LeftConstantLinePoints_x_y = LeftConstantLinePoints_x_yT
+    RightConstantLinePoints_x_y = RightConstantLinePoints_x_yT
+
+    LeftConstantLinePoints_x_y = [LeftConstantLinePoints_x_y[0]] + [point for i, point in
+                                                                    enumerate(LeftConstantLinePoints_x_y[1:], start=1)
+                                                                    if
+                                                                    point[1] != LeftConstantLinePoints_x_y[i - 1][1]]
+
+    RightConstantLinePoints_x_y = [RightConstantLinePoints_x_y[0]] + [point for i, point in
+                                                                      enumerate(RightConstantLinePoints_x_y[1:],
+                                                                                start=1)
+                                                                      if
+                                                                      point[1] != RightConstantLinePoints_x_y[i - 1][1]]
+
+    LeftConstantLinePoints_x_y = np.array(LeftConstantLinePoints_x_y)
+    RightConstantLinePoints_x_y = np.array(RightConstantLinePoints_x_y)
+
+    LeftLastDetectedLinePoints_X_Y = np.array(read_points_from_file(
+        "F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/PointsL.csv"))
+    RightLastDetectedLinePoints_X_Y = np.array(read_points_from_file(
+        "F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/PointsR.csv"))
+    FinaleOutputImage = color_seg_map.copy()
     for y in range(int(seg_map.shape[0] * 0.95), seg_map.shape[0]):
         for x in range(seg_map.shape[1]):
-            if not checkIsRightSide(x, y, LeftLaneEdgePonitsGeneratedXY, midPointLeft[1], leftPoints[1]):
+            if not checkIsRightSide(x, y, LeftConstantLinePoints_x_yT, midPointLeft[1], leftPoints[1]):
                 if not seg_map[y][x] == 1:
                     seg_map[y][x] = -1
-            if not checkIsLeftSide(x, y, RightLaneEdgePointsGeneratedXY, midPointRight[1], rightPoints[1]):
+            if not checkIsLeftSide(x, y, RightConstantLinePoints_x_yT, midPointRight[1], rightPoints[1]):
                 if not seg_map[y][x] == 1:
                     seg_map[y][x] = -1
-
-    # LeftConstantLinePoints_x_y = np.array(LeftLaneEdgePonitsGeneratedXY)
-    # RightConstantLinePoints_x_y = np.array(RightLaneEdgePointsGeneratedXY)
-
-    LeftLastTimeDetectedLinePoints_X_Y = np.array([])
-    RightLastTimeDetectedLinePoints_X_Y = np.array([])
-    val1 = read_val(
-        "F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/PointsL.txt")
-    val2 = read_val(
-        "F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/PointsR.txt")
-    if val1 < 4:
-        LeftLastTimeDetectedLinePoints_X_Y = np.array(read_points_from_file(
-            "F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/PointsL.csv"))
-        write_val(
-            "F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/PointsL.txt",
-            val1 + 1)
-    if val2 < 4:
-        RightLastTimeDetectedLinePoints_X_Y = np.array(read_points_from_file(
-            "F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/PointsR.csv"))
-        write_val(
-            "F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/PointsR.txt",
-            val2 + 1)
-
-    # print(LeftLastDetectedLinePoints_X_Y)
-    # print(RightLastDetectedLinePoints_X_Y)
-    # if len(LeftLastTimeDetectedLinePoints_X_Y) == 0:
-    #     LeftLastDetectedLinePoints_X_Y = LeftConstantLinePoints_x_y
-    #     pass
-    # if len(RightLastTimeDetectedLinePoints_X_Y) == 0:
-    #     RightLastDetectedLinePoints_X_Y = RightConstantLinePoints_x_y
-    #     pass
-    # LeftRegion_X_Y, RightRegion_X_Y, SmoothCurveImage = DrawingLineCurveLineCV(LeftConstantLinePoints_x_y,
-    #                                                                            LeftLastDetectedLinePoints_X_Y,
-    #                                                                            RightConstantLinePoints_x_y,
-    #                                                                            RightLastDetectedLinePoints_X_Y,
-    #                                                                            color_seg_map.copy())
-
     LLPXYFL = []
     RLPXYFL = []
     density = 30
-    Thickness = 3
+    Thickness = 5
     LongLeft_X = -1
     LongLeft_Y = -1
     LongRight_X = -1
@@ -611,14 +436,10 @@ def util_draw_seg(seg_map, image, alpha=0.5):
     RightLinePoints_x_y_Found = []
     mid_Y = seg_map.shape[0] * 0.65
     DownMid = (leftPoints[0] + rightPoints[0]) // 2
-    LastLeft_X_POINT = read_val(
-        "F:\RunningProjects\LaneLinesDetection\code\Working\ONNX-HybridNets-Multitask-Road-Detection-main\FilesData/LastLeft_X_Point.txt")
-    LastLeft_Y_POINT = read_val(
-        "F:\RunningProjects\LaneLinesDetection\code\Working\ONNX-HybridNets-Multitask-Road-Detection-main\FilesData/LastLeft_Y_Point.txt")
-    LastRight_X_POINT = read_val(
-        "F:\RunningProjects\LaneLinesDetection\code\Working\ONNX-HybridNets-Multitask-Road-Detection-main\FilesData/LastRight_X_Point.txt")
-    LastRight_Y_POINT = read_val(
-        "F:\RunningProjects\LaneLinesDetection\code\Working\ONNX-HybridNets-Multitask-Road-Detection-main\FilesData/LastRight_Y_Point.txt")
+    LastLeft_X_POINT = read_val("./FilesData/LastLeft_X_Point.txt")
+    LastLeft_Y_POINT = read_val("./FilesData/LastLeft_Y_Point.txt")
+    LastRight_X_POINT = read_val("./FilesData/LastRight_X_Point.txt")
+    LastRight_Y_POINT = read_val("./FilesData/LastRight_Y_Point.txt")
     mid_X = (leftPoints[0] + rightPoints[0] + midPointLeft[0] + midPointRight[0]) // 4
     for y in range(seg_map.shape[0] - 1, int(seg_map.shape[0] * 0.55), -1):
         StartingLeftX_ = StartingRightX_ = mid_X
@@ -638,38 +459,57 @@ def util_draw_seg(seg_map, image, alpha=0.5):
             RightLinePoints_x_y_Found=RightLinePoints_x_y_Found, LongLeft_X=LongLeft_X,
             LongLeft_Y=LongLeft_Y, LongRight_X=LongRight_X, LongRight_Y=LongRight_Y, density=density,
             Thickness=Thickness, LLPXYFL=LLPXYFL, RLPXYFL=RLPXYFL)
-
-        # if False and int(seg_map.shape[0] * 0.89) < y < seg_map.shape[0] and (check_sudden_change_distance(
-        #         LastLeft_X_POINT, LastRight_X_POINT, _LongLeft_X, _LongRight_X)):
-        #     AnyOne = False
-        #     if not isAroundCircle(LastLeft_X_POINT, LastLeft_Y_POINT, _LongLeft_X, _LongLeft_Y, radius=40,
-        #                           CenterCheck=False):
-        #         for i in range(_FirstLeft_X, _LongRight_X):
-        #             seg_map[y][i] = 1
-        #         AnyOne = True
-        #         pass
-        #     if not isAroundCircle(LastRight_X_POINT, LastRight_Y_POINT, _LongRight_X, _LongRight_Y, radius=40,
-        #                           CenterCheck=False):
-        #         for i in range(_LongLeft_X, _FirstRight_X):
-        #             seg_map[y][i] = 1
-        #         AnyOne = True
-        #         pass
-        #     elif AnyOne:
-        #         y += 1
-        #         continue
         (LongLeft_X, LongLeft_Y, _FirstLeft_X, LongRight_X, LongRight_Y,
          _FirstRight_X, LeftLinePoints_x_y_Found, RightLinePoints_x_y_Found, seg_map, LLPXYFL, RLPXYFL) = \
             (_LongLeft_X, _LongLeft_Y, _FirstLeft_X, _LongRight_X, _LongRight_Y,
              _FirstRight_X, _LeftLinePoints_x_y_Found, _RightLinePoints_x_y_Found,
              _seg_map, _LLPXYFL, _RLPXYFL)
 
-    imgg = np.zeros_like(seg_map)
-    for i in LLPXYFL:
-        imgg[i[1], i[0]] = 1
-    for i in RLPXYFL:
-        imgg[i[1], i[0]] = 1
-    imgg = (imgg * 255).astype("uint8")
-    imgg = cv2.resize(imgg, (image.shape[1], image.shape[0]))
+    imgg2 = np.zeros_like(seg_map)
+
+    for i in LeftLinePoints_x_y_Found:
+        imgg2[i[1], i[0]] = 255
+
+    # imgg2 = errorRemoving(imgg2.astype('uint8'))
+    imgg2, AllLeftLanesPoints, LeftSlope = componentAnalys(imgg2.astype('uint8'), leftPoints, midPointLeft)
+
+    LeftLinePoints_x_y_Found = []
+    for i in range(imgg2.shape[0]):
+        for n in range(imgg2.shape[1]):
+            if imgg2[i][n] == 255:
+                LeftLinePoints_x_y_Found.append([n, i])
+
+    imgg2 = np.zeros_like(seg_map)
+    for i in RightLinePoints_x_y_Found:
+        imgg2[i[1], i[0]] = 255
+
+    # imgg2 = errorRemoving(imgg2.astype('uint8'))
+    imgg2, AllRightLanesPoints, RightSlope = componentAnalys(imgg2.astype('uint8'), leftPoints, midPointLeft)
+
+    RightLinePoints_x_y_Found = []
+    for i in range(imgg2.shape[0]):
+        for n in range(imgg2.shape[1]):
+            if imgg2[i][n] == 255:
+                RightLinePoints_x_y_Found.append([n, i])
+
+    AllLanesPoints = copy.deepcopy(AllLeftLanesPoints)
+    Slopes = copy.deepcopy(LeftSlope)
+    for i in AllRightLanesPoints:
+        AllLanesPoints.append(i)
+    for i in RightSlope:
+        Slopes.append(i)
+    distance_matrix = calculate_all_distances(AllLanesPoints)
+    # print('-' * 100)
+    print(
+        f"Distance Matrix len={len(distance_matrix)} | LeftLane={len(AllLeftLanesPoints)} | RightLane={len(AllRightLanesPoints)}:")
+    for i, val in enumerate(AllLanesPoints):
+        if i < len(Slopes):
+            print(f'Area of {i + 1}={len(val)} | slope={Slopes[i]}, ', end='')
+        else:
+            print(f'Area of {i + 1} = {len(val)}, ', end='')
+    print("")
+    print(distance_matrix)
+    # print('-' * 100)
 
     _ReadLeftLinePoints_x_y_Found = read_points_from_file(
         "F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/actualPointOfLeft.csv")
@@ -679,7 +519,7 @@ def util_draw_seg(seg_map, image, alpha=0.5):
                              "F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/actualPointOfLeft.csv")
     NumberOfLeftFrames = read_frame_count_from_file(
         "F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/LastFrameCountForLeft.txt")
-    if NumberOfLeftFrames < 10 and len(LeftLinePoints_x_y_Found) <= 100:
+    if NumberOfLeftFrames < 15 and len(LeftLinePoints_x_y_Found) <= 100:
         if NumberOfLeftFrames >= 10:
             for i in _ReadLeftLinePoints_x_y_Found:
                 LeftLinePoints_x_y_Found.append(i)
@@ -695,13 +535,14 @@ def util_draw_seg(seg_map, image, alpha=0.5):
 
     _ReadRightLinePoints_x_y_Found = read_points_from_file(
         "F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/actualPointOfRight.csv")
+
     if len(RightLinePoints_x_y_Found) > 250 or not check_sudden_change(RightLinePoints_x_y_Found,
                                                                        _ReadRightLinePoints_x_y_Found):
         write_points_to_file(RightLinePoints_x_y_Found,
                              "F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/actualPointOfRight.csv")
     NumberOfRightFrames = read_frame_count_from_file(
         "F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/LastFrameCountForRight.txt")
-    if NumberOfRightFrames < 10 and len(RightLinePoints_x_y_Found) <= 100:
+    if NumberOfRightFrames < 15 and len(RightLinePoints_x_y_Found) <= 100:
         if NumberOfRightFrames >= 10:
             for i in _ReadRightLinePoints_x_y_Found:
                 RightLinePoints_x_y_Found.append(i)
@@ -715,9 +556,6 @@ def util_draw_seg(seg_map, image, alpha=0.5):
             "F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/LastFrameCountForRight.txt",
             1)
 
-    # FinaleOutputImage1 = FinaleOutputImage.copy()
-    # FinaleOutputImage2 = FinaleOutputImage.copy()
-
     for i in LeftLinePoints_x_y_Found:
         cv2.circle(FinaleOutputImage, i, 1, (255, 0, 0), 2)
         for n in range(0, i[0] - 7):
@@ -725,8 +563,7 @@ def util_draw_seg(seg_map, image, alpha=0.5):
                 seg_map[i[1] - 1][n] = -11
             elif seg_map[i[1] - 1][n] == 2:
                 seg_map[i[1] - 1][n] = -22
-    # cv2.imshow("FinaleOutputImage1", FinaleOutputImage1)
-    # cv2.waitKey(0)
+
     for i in RightLinePoints_x_y_Found:
         cv2.circle(FinaleOutputImage, i, 1, (0, 0, 255), 2)
         for n in range(i[0] + 7, seg_map.shape[1]):
@@ -734,8 +571,7 @@ def util_draw_seg(seg_map, image, alpha=0.5):
                 seg_map[i[1] - 1][n] = -11
             elif seg_map[i[1] - 1][n] == 2:
                 seg_map[i[1] - 1][n] = -22
-    # cv2.imshow("FinaleOutputImage2", FinaleOutputImage2)
-    # cv2.waitKey(0)
+
     for y in range(int(seg_map.shape[0] * 0.66)):
         for x in range(seg_map.shape[1]):
             if seg_map[y][x] == 1:
@@ -743,30 +579,14 @@ def util_draw_seg(seg_map, image, alpha=0.5):
             elif seg_map[y][x] == 2:
                 seg_map[y][x] = -22
 
-    if len(LeftLinePoints_x_y_Found) > 0:
-        write_val(
-            "F:\RunningProjects\LaneLinesDetection\code\Working\ONNX-HybridNets-Multitask-Road-Detection-main\FilesData/LastLeft_X_Point.txt",
-            LeftLinePoints_x_y_Found[0][0])
-        write_val(
-            "F:\RunningProjects\LaneLinesDetection\code\Working\ONNX-HybridNets-Multitask-Road-Detection-main\FilesData/LastLeft_Y_Point.txt",
-            LeftLinePoints_x_y_Found[0][1])
-    if len(RightLinePoints_x_y_Found) > 0:
-        write_val(
-            "F:\RunningProjects\LaneLinesDetection\code\Working\ONNX-HybridNets-Multitask-Road-Detection-main\FilesData/LastRight_X_Point.txt",
-            RightLinePoints_x_y_Found[0][0])
-        write_val(
-            "F:\RunningProjects\LaneLinesDetection\code\Working\ONNX-HybridNets-Multitask-Road-Detection-main\FilesData/LastRight_Y_Point.txt",
-            RightLinePoints_x_y_Found[0][1])
-
     LeftLinePoints_x_y_Found = np.array(LeftLinePoints_x_y_Found)
     RightLinePoints_x_y_Found = np.array(RightLinePoints_x_y_Found)
     Ly = midPointLeft[1] + 20
-
     try:
         LeftLinePoints_x_y_Found_Below = LeftLinePoints_x_y_Found[LeftLinePoints_x_y_Found[:, 1] >= Ly]
         RightLinePoints_x_y_Found_Below = RightLinePoints_x_y_Found[RightLinePoints_x_y_Found[:, 1] >= Ly]
     except Exception as e:
-        print(e)
+        print(f"An error occurred at Found_Below: {e}")
     try:
         left_fit = np.polyfit(LeftLinePoints_x_y_Found_Below[:, 1], LeftLinePoints_x_y_Found_Below[:, 0], 2)
         right_fit = np.polyfit(RightLinePoints_x_y_Found_Below[:, 1], RightLinePoints_x_y_Found_Below[:, 0], 2)
@@ -793,7 +613,6 @@ def util_draw_seg(seg_map, image, alpha=0.5):
                         seg_map[i[1] - 1][n] = -11
                     elif seg_map[i[1] - 1][n] == 2:
                         seg_map[i[1] - 1][n] = -22
-
         detectedRightLanePoints = []
         ind = -1
         for i in right_lane_inds:
@@ -810,69 +629,26 @@ def util_draw_seg(seg_map, image, alpha=0.5):
                         seg_map[i[1] - 1][n] = -22
 
         if len(LeftLinePoints_x_y_Found) > 0:
-            write_val(
-                "F:\RunningProjects\LaneLinesDetection\code\Working\ONNX-HybridNets-Multitask-Road-Detection-main\FilesData/LastLeft_X_Point.txt",
-                detectedLeftLanePoints[0][0])
-            write_val(
-                "F:\RunningProjects\LaneLinesDetection\code\Working\ONNX-HybridNets-Multitask-Road-Detection-main\FilesData/LastLeft_Y_Point.txt",
-                detectedLeftLanePoints[0][1])
+            write_val("./FilesData/LastLeft_X_Point.txt", detectedLeftLanePoints[0][0])
+            write_val("./FilesData/LastLeft_Y_Point.txt", detectedLeftLanePoints[0][1])
         if len(RightLinePoints_x_y_Found) > 0:
-            write_val(
-                "F:\RunningProjects\LaneLinesDetection\code\Working\ONNX-HybridNets-Multitask-Road-Detection-main\FilesData/LastRight_X_Point.txt",
-                detectedRightLanePoints[0][0])
-            write_val(
-                "F:\RunningProjects\LaneLinesDetection\code\Working\ONNX-HybridNets-Multitask-Road-Detection-main\FilesData/LastRight_Y_Point.txt",
-                detectedRightLanePoints[0][1])
+            write_val("./FilesData/LastRight_X_Point.txt", detectedRightLanePoints[0][0])
+            write_val("./FilesData/LastRight_Y_Point.txt", detectedRightLanePoints[0][1])
 
-        # if len(detectedLeftLanePoints) > 0 and len(detectedRightLanePoints) > 0:
-        #     Distance = []
-        #     for i in range(len(detectedLeftLanePoints)):
-        #         Distance.append(
-        #             [(detectedRightLanePoints[i][0] - detectedLeftLanePoints[i][0]), detectedRightLanePoints[i][1]])
-        #     write_points_to_file(Distance, "Distance.csv")
-
-        print("Left_x =", detectedLeftLanePoints[0][0], "Right_x =", detectedRightLanePoints[0][0],
-              "Distance =", (detectedRightLanePoints[0][0] - detectedLeftLanePoints[0][0]))
-
-        plot_with_opencv("LeftLane", detectedLeftLanePoints[0][0])
-        plot_with_opencv("RightLane", detectedRightLanePoints[0][0])
-
-        count = 0
-        cv2.circle(FinaleOutputImage, (seg_map.shape[1] - 5, int(seg_map.shape[0] * 0.95)), 1, (0, 196, 255), 2)
-        for i in range(int(seg_map.shape[0] * 0.95), seg_map.shape[0]):
-            count += 1
-            if count % 50 == 0:
-                cv2.circle(FinaleOutputImage, (seg_map.shape[1] - 5, i), 1, (0, 196, 255), 2)
+        laneSlopeImage = plot_with_opencv(seg_map.shape[:2], LaneNames=["LeftLane", "RightLane"],
+                                          vals=[detectedLeftLanePoints[0][0], detectedRightLanePoints[0][0]])
 
         if len(LeftLinePoints_x_y_Found_Below) > 100:
             write_points_to_file(detectedLeftLanePoints,
-                                 "F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/PointsL.csv")
-            write_val(
-                "F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/PointsL.txt",
-                0)
+                                 "./FilesData/PointsL.csv")
         if len(RightLinePoints_x_y_Found_Below) > 100:
             write_points_to_file(detectedRightLanePoints,
-                                 "F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/PointsR.csv")
-            write_val(
-                "F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/PointsR.txt",
-                0)
-
+                                 "./FilesData/PointsR.csv")
         FinaleOutputImage = cv2.resize(FinaleOutputImage, (image.shape[1], image.shape[0]))
     except Exception as e:
-        if len(RightLinePoints_x_y_Found) > 0:
-            # Extract x and y coordinates from the found points
-            RightLinePoints_x = len(set(point[0] for point in RightLinePoints_x_y_Found))
-            RightLinePoints_y = len(set(point[1] for point in RightLinePoints_x_y_Found))
-            print("RightLinePoints_x =", RightLinePoints_x, "RightLinePoints_y =", RightLinePoints_y,
-                  "RightLinePoints_x_y_Found =", len(RightLinePoints_x_y_Found))
-            # cv2.waitKey(0)
-        if len(LeftLinePoints_x_y_Found) > 0:
-            LeftLinePoints_x = len(set(point[0] for point in LeftLinePoints_x_y_Found))
-            LeftLinePoints_y = len(set(point[1] for point in LeftLinePoints_x_y_Found))
-            print("LeftLinePoints_x =", LeftLinePoints_x, "LeftLinePoints_y =", LeftLinePoints_y,
-                  "LeftLinePoints_x_y_Found =", len(LeftLinePoints_x_y_Found))
         FinaleOutputImage = cv2.resize(FinaleOutputImage, (image.shape[1], image.shape[0]))
-        print(e)
+        laneSlopeImage = plot_image = np.zeros((400, 400, 3), dtype=np.uint8)
+        print(f"An error occurred at fit: {e}")
     try:
         color_seg_map_Lane_Segment = cv2.resize(image, (seg_map.shape[1], seg_map.shape[0]))
         color_seg_map_Lane_Detection = cv2.resize(image, (seg_map.shape[1], seg_map.shape[0]))
@@ -882,7 +658,7 @@ def util_draw_seg(seg_map, image, alpha=0.5):
 
         color_seg_map_Lane_Segment = cv2.resize(color_seg_map_Lane_Segment, (image.shape[1], image.shape[0]))
         color_seg_map_Lane_Detection = cv2.resize(color_seg_map_Lane_Detection, (image.shape[1], image.shape[0]))
-
+        laneSlopeImage = cv2.resize(laneSlopeImage, (image.shape[1], image.shape[0]))
         if alpha == 0:
             combined_img_Lane_segment = np.hstack((image, color_seg_map_Lane_Segment))
             combined_img_Lane_detection = np.hstack((image, color_seg_map_Lane_Detection))
@@ -890,12 +666,12 @@ def util_draw_seg(seg_map, image, alpha=0.5):
             combined_img_Lane_segment = cv2.addWeighted(image, alpha, color_seg_map_Lane_Segment, (1 - alpha), 0)
             combined_img_Lane_detection = cv2.addWeighted(image, alpha, color_seg_map_Lane_Detection, (1 - alpha),
                                                           0)
-        return combined_img_Lane_segment, combined_img_Lane_detection, FinaleOutputImage, imgg
+        return combined_img_Lane_segment, combined_img_Lane_detection, FinaleOutputImage, laneSlopeImage
     except Exception as e:
-        return combined_img_Lane_segment, combined_img_Lane_detection, image, imgg
+        print(f"An error occurred at in segment: {e}")
+        return combined_img_Lane_segment, combined_img_Lane_detection, image, laneSlopeImage
 
 
-# Ref: https://github.com/datvuthanh/HybridNets/blob/d43b0aa8de2a1d3280084270d29cf4c7abf640ae/utils/plot.py#L52
 def util_draw_detections(boxes, scores, image, text=True):
     tl = int(round(0.0015 * max(image.shape[0:2])))  # line thickness
     tf = max(tl, 1)  # font thickness
@@ -926,7 +702,6 @@ def util_draw_bird_eye_view(seg_map, hoizon_points=ORIGINAL_HORIZON_POINTS):
     return bird_eye_seg_map
 
 
-# Ref: https://github.com/datvuthanh/HybridNets/blob/d43b0aa8de2a1d3280084270d29cf4c7abf640ae/utils/utils.py#L615
 def transform_boxes(boxes, anchors):
     y_centers_a = (anchors[:, 0] + anchors[:, 2]) / 2
     x_centers_a = (anchors[:, 1] + anchors[:, 3]) / 2
@@ -947,7 +722,6 @@ def transform_boxes(boxes, anchors):
     return np.vstack((xmin, ymin, xmax, ymax)).T
 
 
-# Ref: https://python-ai-learn.com/2021/02/14/nmsfast/
 def iou_np(box, boxes, area, areas):
     x_min = np.maximum(box[0], boxes[:, 0])
     y_min = np.maximum(box[1], boxes[:, 1])
@@ -962,8 +736,7 @@ def iou_np(box, boxes, area, areas):
     return iou_np
 
 
-# Ref: https://python-ai-learn.com/2021/02/14/nmsfast/
-def nms_fast(bboxes, scores, iou_threshold=0.5):
+def nms_fast(bboxes, scores, iou_threshold=0.6):
     areas = (bboxes[:, 2] - bboxes[:, 0] + 1) \
             * (bboxes[:, 3] - bboxes[:, 1] + 1)
 
@@ -1033,6 +806,7 @@ def get_horizon_points(image):
 
     horizon_points = np.float32(new_horizon_points)
     # print(f"horizon_points = np.{repr(horizon_points)}")
+
     return horizon_points
 
 
