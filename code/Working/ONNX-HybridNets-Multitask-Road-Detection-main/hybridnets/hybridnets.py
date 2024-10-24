@@ -1,7 +1,7 @@
 import cv2
 import onnxruntime
 import numpy as np
-from .utils import *
+from .utils20 import *
 
 
 class HybridNets:

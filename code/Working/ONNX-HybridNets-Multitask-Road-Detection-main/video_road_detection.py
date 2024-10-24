@@ -1,10 +1,11 @@
 import os
+import sys
 import time
+
 import cv2
 import numpy as np
-# import torch
+
 # from ultralytics import YOLO
-# import multiprocessing
 from hybridnets import HybridNets, optimized_model
 
 
@@ -70,7 +71,7 @@ model_path = "models/hybridnets_384x512/hybridnets_384x512.onnx"
 anchor_path = "models/hybridnets_384x512/anchors_384x512.npy"
 optimized_model(model_path)
 providers = ['CUDAExecutionProvider']
-roadEstimator = HybridNets(model_path, anchor_path, conf_thres=0.6, iou_thres=0.6, providers=providers)
+roadEstimator = HybridNets(model_path, anchor_path, conf_thres=0.5, iou_thres=0.5, providers=providers)
 
 
 # ZebraCrossingDetector = YOLO(
@@ -100,7 +101,7 @@ def FileHandling():
 
 
 def OnnxProcessing(newFrameImg, frame_number):
-    print('=' * 75, 'Frame Numbers =', frame_number, '=' * 72)
+    print('=' * 73, 'Frame Numbers =', frame_number, '=' * 73)
     _, _, _ = roadEstimator(newFrameImg)
     Lane_segment_img, Lane_detection_img, Finale_output_img, not_added = roadEstimator.draw_2D(newFrameImg)
     # results = PersonDetector.predict(newFrameImg, save=False, conf=0.7, stream=False)
@@ -122,7 +123,7 @@ def OnnxProcessing(newFrameImg, frame_number):
 
 def run(count):
     FileHandling()
-    if count <= 16:
+    if count <= 20:
         cap = cv2.VideoCapture(f"F:/RunningProjects/LaneLinesDetection/InputVideo/video{count}.mp4")
     else:
         cap = cv2.VideoCapture(f"F:/RunningProjects/LaneLinesDetection/InputVideo/video{count}.mov")
@@ -133,7 +134,6 @@ def run(count):
 
     out1 = cv2.VideoWriter(filename=f'OutputVideo/Detected{count}.avi', fourcc=cv2.VideoWriter_fourcc(*'XVID'), fps=20,
                            frameSize=(frame_width, frame_height))
-
     cv2.namedWindow("Detected", cv2.WINDOW_NORMAL)
     frame_number = 1
     while cap.isOpened():
@@ -145,21 +145,64 @@ def run(count):
                 break
         except:
             continue
-        if frame_number >= 4:
+        if frame_number >= 0:
             result = OnnxProcessing(new_frame, frame_number)
             cv2.putText(result, str(frame_number), (frame_width // 2 - 25, 70), cv2.FONT_HERSHEY_SIMPLEX, 1,
                         (255, 255, 255), 2, cv2.LINE_AA)
             cv2.imshow("Detected", result)
             out1.write(result)
+            # cv2.waitKey(0)
         frame_number = frame_number + 1
     out1.release()
+    return frame_number
+
+
+def convert_seconds(seconds):
+    hours = seconds // 3600
+    minutes = (seconds % 3600) // 60
+    secs = seconds % 60
+    return f'{int(hours)}H: {int(minutes)}Min: {int(secs)}s'
+
+
+def redirect_console_output_to_file(file_name="txt"):
+    # Save the original stdout so we can restore it later
+    original_stdout = sys.stdout
+
+    try:
+        # Open the file in append mode
+        with open(file_name, 'a') as file:
+            # Redirect stdout to both the console and the file
+            class Tee:
+                def __init__(self, *files):
+                    self.files = files
+
+                def write(self, obj):
+                    for f in self.files:
+                        f.write(obj)
+                        f.flush()
+
+                def flush(self):
+                    for f in self.files:
+                        f.flush()
+
+            tee = Tee(original_stdout, file)
+            sys.stdout = tee
+            console_input = sys.stdin.read()
+            print(console_input)
+
+    finally:
+        # Restore original stdout
+        sys.stdout = original_stdout
 
 
 if __name__ == "__main__":
     for i in range(7, 8):
-        if 3 <= i <= 6:
-            continue
-        print("-" * 80, f"video{i}", '-' * 80)
+        # if 3 <= i <= 6:
+        #     continue
+        print("-" * 79, f"video{i}", '-' * 79)
         Start_time = time.time()
-        run(i)
-        print("<=" * 40, (time.time() - Start_time), "=>" * 40)
+        frame_number = run(i)
+        TimeSec = time.time() - Start_time
+        print("<=" * 38, convert_seconds(TimeSec), "=>" * 38)
+        print("<=" * 35, frame_number / TimeSec, 'Img/s', "=>" * 35)
+        # redirect_console_output_to_file(file_name=f' console{i}.txt')

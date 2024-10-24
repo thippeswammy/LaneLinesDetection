@@ -6,10 +6,6 @@ import time
 import random
 import itertools
 import numpy as np
-from sympy import re
-from PIL import Image
-from scipy import ndimage
-import matplotlib.pyplot as plt
 from scipy.interpolate import splprep, splev
 
 segmentation_colors = np.array([[0, 0, 0],
@@ -75,7 +71,7 @@ def generate_lane_line_points(left_fit, right_fit, LeftPloty, RightPloty=None):
         else:
             return left_fitx
     except TypeError:
-        print('The function failed to fit a line!')
+        print('An error occurred at generate_lane_line_points : The function failed to fit a line!')
 
 
 def write_points_to_file(points, filename=""):
@@ -202,12 +198,15 @@ def LaneEq(LanePoints_x_y, bottomPoints, midPoint):
     lane_fitx = generate_lane_line_points(LaneLine_fit, None, lane_polt_y, None, )
     lane_inds = np.concatenate(lane_fitx)
     slope = 2 * LaneLine_fit[0] * midPoint[1] + LaneLine_fit[1]
-    return slope
+    angle_radians = np.arctan(slope)
+    angle_degrees = np.degrees(angle_radians)
+    return slope, angle_degrees
 
 
 def componentAnalys(img, leftPoints, midPointLeft, min_area=75):
     AllLanesPoints = []
     Slope = []
+    Angle = []
     analysis = cv2.connectedComponentsWithStats(img, 4, cv2.CV_32S)
     (totalLabels, label_ids, values, centroids) = analysis
     output = np.zeros((img.shape[0], img.shape[1]), dtype="uint8")
@@ -220,10 +219,12 @@ def componentAnalys(img, leftPoints, midPointLeft, min_area=75):
             AllLanesPoints.append(np.column_stack(indices).tolist())
     for LanePoints in AllLanesPoints:
         try:
-            Slope.append(LaneEq(LanePoints, leftPoints, midPointLeft))
+            _slope, _angle = LaneEq(LanePoints, leftPoints, midPointLeft)
+            Slope.append(int(_slope))
+            Angle.append(int(_angle))
         except Exception as e:
             print('An error occurred at : componentAnalys2', e)
-    return output.astype('uint8'), AllLanesPoints, Slope
+    return output.astype('uint8'), AllLanesPoints, Slope, Angle
 
 
 def calculate_distance_x(points1, points2):
@@ -471,7 +472,7 @@ def util_draw_seg(seg_map, image, alpha=0.5):
         imgg2[i[1], i[0]] = 255
 
     # imgg2 = errorRemoving(imgg2.astype('uint8'))
-    imgg2, AllLeftLanesPoints, LeftSlope = componentAnalys(imgg2.astype('uint8'), leftPoints, midPointLeft)
+    imgg2, AllLeftLanesPoints, LeftSlopes, LeftAngles = componentAnalys(imgg2.astype('uint8'), leftPoints, midPointLeft)
 
     LeftLinePoints_x_y_Found = []
     for i in range(imgg2.shape[0]):
@@ -484,7 +485,8 @@ def util_draw_seg(seg_map, image, alpha=0.5):
         imgg2[i[1], i[0]] = 255
 
     # imgg2 = errorRemoving(imgg2.astype('uint8'))
-    imgg2, AllRightLanesPoints, RightSlope = componentAnalys(imgg2.astype('uint8'), leftPoints, midPointLeft)
+    imgg2, AllRightLanesPoints, RightSlopes, RightAngles = componentAnalys(imgg2.astype('uint8'), leftPoints,
+                                                                           midPointLeft)
 
     RightLinePoints_x_y_Found = []
     for i in range(imgg2.shape[0]):
@@ -493,22 +495,29 @@ def util_draw_seg(seg_map, image, alpha=0.5):
                 RightLinePoints_x_y_Found.append([n, i])
 
     AllLanesPoints = copy.deepcopy(AllLeftLanesPoints)
-    Slopes = copy.deepcopy(LeftSlope)
+    Slopes = copy.deepcopy(LeftSlopes)
+    Angles = copy.deepcopy(LeftAngles)
     for i in AllRightLanesPoints:
         AllLanesPoints.append(i)
-    for i in RightSlope:
+    for i in RightSlopes:
         Slopes.append(i)
+    for i in RightAngles:
+        Angles.append(i)
     distance_matrix = calculate_all_distances(AllLanesPoints)
     # print('-' * 100)
-    print(
-        f"Distance Matrix len={len(distance_matrix)} | LeftLane={len(AllLeftLanesPoints)} | RightLane={len(AllRightLanesPoints)}:")
+    # print(
+    #     f"Distance Matrix => len={len(distance_matrix)} | LeftLane={len(AllLeftLanesPoints)} | RightLane={len(AllRightLanesPoints)}:")
     for i, val in enumerate(AllLanesPoints):
         if i < len(Slopes):
-            print(f'Area of {i + 1}={len(val)} | slope={Slopes[i]}, ', end='')
+            _slope = Slopes[i]
         else:
-            print(f'Area of {i + 1} = {len(val)}, ', end='')
-    print("")
-    print(distance_matrix)
+            _slope = 'Null'
+        if i < len(Angles):
+            _angle = Angles[i]
+        else:
+            _angle = 'Null'
+        # print(f'Area of {i + 1}={len(val)} | slope={_slope} | angle={_angle}°')
+    # print(distance_matrix)
     # print('-' * 100)
 
     _ReadLeftLinePoints_x_y_Found = read_points_from_file(
