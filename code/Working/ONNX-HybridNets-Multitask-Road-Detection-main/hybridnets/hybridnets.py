@@ -1,7 +1,6 @@
-import cv2
 import onnxruntime
-import numpy as np
-from .utils20 import *
+
+from .utils22 import *
 
 
 class HybridNets:
@@ -75,10 +74,10 @@ class HybridNets:
         return util_draw_detections(self.filtered_boxes, self.filtered_scores, image, text)
 
     def draw_2D(self, image, alpha=0.5, text=True):
-        combined_img_Lane_segment, combined_img_Lane_detection, FinaleOutputImage, NotAdded = self.draw_segmentation(
+        combined_img_Lane_segment, combined_img_Lane_detection, FinaleOutputImage, NotAdded, seg_map = self.draw_segmentation(
             image, alpha)
         combined_img_Lane_segment = self.draw_boxes(combined_img_Lane_segment, text)
-        return combined_img_Lane_segment, combined_img_Lane_detection, FinaleOutputImage, NotAdded
+        return combined_img_Lane_segment, combined_img_Lane_detection, FinaleOutputImage, NotAdded, seg_map
 
     def draw_bird_eye(self, image, horizon_points):
         seg_map = self.draw_2D(image, 0.00001, text=False)

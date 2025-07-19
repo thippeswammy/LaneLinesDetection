@@ -1,16 +1,10 @@
-import os
-import cv2
-import csv
 import copy
-import time
-import random
+import csv
 import itertools
+import os
+
+import cv2
 import numpy as np
-from sympy import re
-from PIL import Image
-from scipy import ndimage
-import matplotlib.pyplot as plt
-from scipy.interpolate import splprep, splev
 
 segmentation_colors = np.array([[0, 0, 0],
                                 [14, 209, 83],
@@ -268,13 +262,11 @@ def plot_with_opencv1(LaneNames=[""], vals=[0]):
                  (255, 255, 255), line_thickness)
 
         for idx, (LaneName, val) in enumerate(zip(LaneNames, vals)):
-            read_Multi_Vals_ = read_Multi_Val(
-                f"F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/{LaneName}MultiPoints.txt")
+            read_Multi_Vals_ = read_Multi_Val(f"./FilesData/{LaneName}MultiPoints.txt")
             read_Multi_Vals_ = read_Multi_Vals_[1:]
             read_Multi_Vals_.append(val)
-            write_Multi_Val(
-                f"F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/{LaneName}MultiPoints.txt",
-                read_Multi_Vals_)
+            write_Multi_Val(f"./FilesData/{LaneName}MultiPoints.txt",
+                            read_Multi_Vals_)
 
             num_segments = len(read_Multi_Vals_)
             min_val = min(read_Multi_Vals_)
@@ -348,13 +340,11 @@ def plot_with_opencv2(LaneNames=[""], vals=[0], width=50):
         right_max_val = None
 
         for idx, (LaneName, val) in enumerate(zip(LaneNames, vals)):
-            read_Multi_Vals_ = read_Multi_Val(
-                f"F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/{LaneName}MultiPoints.txt")
+            read_Multi_Vals_ = read_Multi_Val(f"./FilesData/{LaneName}MultiPoints.txt")
             read_Multi_Vals_ = read_Multi_Vals_[1:]
             read_Multi_Vals_.append(val)
-            write_Multi_Val(
-                f"F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/{LaneName}MultiPoints.txt",
-                read_Multi_Vals_)
+            write_Multi_Val(f"./FilesData/{LaneName}MultiPoints.txt",
+                            read_Multi_Vals_)
 
             num_segments = len(read_Multi_Vals_)
             min_val = min(read_Multi_Vals_)
@@ -414,11 +404,11 @@ def plot_with_opencv2(LaneNames=[""], vals=[0], width=50):
 
 def plot_with_opencv3(LaneName="", val=0):
     read_Multi_Vals_ = read_Multi_Val(
-        f"F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/{LaneName}MultiPoints.txt")
+        f"./FilesData/{LaneName}MultiPoints.txt")
     read_Multi_Vals_ = read_Multi_Vals_[1:]
     read_Multi_Vals_.append(val)
     write_Multi_Val(
-        f"F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/{LaneName}MultiPoints.txt",
+        f"./FilesData/{LaneName}MultiPoints.txt",
         read_Multi_Vals_)
 
     num_segments = len(read_Multi_Vals_)
@@ -611,6 +601,7 @@ def process_points(seg_map, y, StartingLeftX, StartingRightX, FirstLeft_X, First
 
 
 def util_draw_seg(seg_map, image, alpha=0.5):
+    seg_map_seg_map=seg_map.copy()
     global LeftLastDetectedLinePoints_X_Y, RightLastDetectedLinePoints_X_Y, LastLeft_X_POINT, LastLeft_Y_POINT
     global LastRight_X_POINT, LastRight_Y_POINT
     color_seg_map = cv2.resize(image, (seg_map.shape[1], seg_map.shape[0]))
@@ -644,9 +635,9 @@ def util_draw_seg(seg_map, image, alpha=0.5):
     RightConstantLinePoints_x_y = np.array(RightConstantLinePoints_x_y)
 
     LeftLastDetectedLinePoints_X_Y = np.array(read_points_from_file(
-        "F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/PointsL.csv"))
+        "./FilesData/PointsL.csv"))
     RightLastDetectedLinePoints_X_Y = np.array(read_points_from_file(
-        "F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/PointsR.csv"))
+        "./FilesData/PointsR.csv"))
     FinaleOutputImage = color_seg_map.copy()
     for y in range(int(seg_map.shape[0] * 0.95), seg_map.shape[0]):
         for x in range(seg_map.shape[1]):
@@ -732,25 +723,22 @@ def util_draw_seg(seg_map, image, alpha=0.5):
         Slopes.append(i)
     distance_matrix = calculate_all_distances(AllLanesPoints)
     # print('-' * 100)
-    print(
-        f"Distance Matrix len={len(distance_matrix)} | LeftLane={len(AllLeftLanesPoints)} | RightLane={len(AllRightLanesPoints)}:")
-    for i, val in enumerate(AllLanesPoints):
-        if i < len(Slopes):
-            print(f'Area of {i + 1}={len(val)} | slope={Slopes[i]}, ', end='')
-        else:
-            print(f'Area of {i + 1} = {len(val)}, ', end='')
-    print("")
-    print(distance_matrix)
+    # print(
+    #     f"Distance Matrix len={len(distance_matrix)} | LeftLane={len(AllLeftLanesPoints)} | RightLane={len(AllRightLanesPoints)}:")
+    # for i, val in enumerate(AllLanesPoints):
+    #     if i < len(Slopes):
+    #         print(f'Area of {i + 1}={len(val)} | slope={Slopes[i]}, ', end='')
+    #     else:
+    #         print(f'Area of {i + 1} = {len(val)}, ', end='')
+    # print("")
+    # print(distance_matrix)
     # print('-' * 100)
 
-    _ReadLeftLinePoints_x_y_Found = read_points_from_file(
-        "F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/actualPointOfLeft.csv")
+    _ReadLeftLinePoints_x_y_Found = read_points_from_file("./FilesData/actualPointOfLeft.csv")
     if len(LeftLinePoints_x_y_Found) > 250 or not check_sudden_change(LeftLinePoints_x_y_Found,
                                                                       _ReadLeftLinePoints_x_y_Found):
-        write_points_to_file(LeftLinePoints_x_y_Found,
-                             "F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/actualPointOfLeft.csv")
-    NumberOfLeftFrames = read_frame_count_from_file(
-        "F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/LastFrameCountForLeft.txt")
+        write_points_to_file(LeftLinePoints_x_y_Found, "./FilesData/actualPointOfLeft.csv")
+    NumberOfLeftFrames = read_frame_count_from_file("./FilesData/LastFrameCountForLeft.txt")
     if NumberOfLeftFrames < 15 and len(LeftLinePoints_x_y_Found) <= 100:
         if NumberOfLeftFrames >= 10:
             for i in _ReadLeftLinePoints_x_y_Found:
@@ -758,22 +746,18 @@ def util_draw_seg(seg_map, image, alpha=0.5):
         else:
             LeftLinePoints_x_y_Found = _ReadLeftLinePoints_x_y_Found
         write_frame_count_from_file(
-            "F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/LastFrameCountForLeft.txt",
+            "./FilesData/LastFrameCountForLeft.txt",
             NumberOfLeftFrames + 1)
     else:
-        write_frame_count_from_file(
-            "F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/LastFrameCountForLeft.txt",
-            1)
+        write_frame_count_from_file("./FilesData/LastFrameCountForLeft.txt", 1)
 
-    _ReadRightLinePoints_x_y_Found = read_points_from_file(
-        "F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/actualPointOfRight.csv")
+    _ReadRightLinePoints_x_y_Found = read_points_from_file("./FilesData/actualPointOfRight.csv")
 
     if len(RightLinePoints_x_y_Found) > 250 or not check_sudden_change(RightLinePoints_x_y_Found,
                                                                        _ReadRightLinePoints_x_y_Found):
         write_points_to_file(RightLinePoints_x_y_Found,
-                             "F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/actualPointOfRight.csv")
-    NumberOfRightFrames = read_frame_count_from_file(
-        "F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/LastFrameCountForRight.txt")
+                             "./FilesData/actualPointOfRight.csv")
+    NumberOfRightFrames = read_frame_count_from_file("./FilesData/LastFrameCountForRight.txt")
     if NumberOfRightFrames < 15 and len(RightLinePoints_x_y_Found) <= 100:
         if NumberOfRightFrames >= 10:
             for i in _ReadRightLinePoints_x_y_Found:
@@ -781,11 +765,11 @@ def util_draw_seg(seg_map, image, alpha=0.5):
         else:
             RightLinePoints_x_y_Found = _ReadRightLinePoints_x_y_Found
         write_frame_count_from_file(
-            "F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/LastFrameCountForRight.txt",
+            "./FilesData/LastFrameCountForRight.txt",
             NumberOfRightFrames + 1)
     else:
         write_frame_count_from_file(
-            "F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/FilesData/LastFrameCountForRight.txt",
+            "./FilesData/LastFrameCountForRight.txt",
             1)
 
     for i in LeftLinePoints_x_y_Found:
@@ -898,10 +882,10 @@ def util_draw_seg(seg_map, image, alpha=0.5):
             combined_img_Lane_segment = cv2.addWeighted(image, alpha, color_seg_map_Lane_Segment, (1 - alpha), 0)
             combined_img_Lane_detection = cv2.addWeighted(image, alpha, color_seg_map_Lane_Detection, (1 - alpha),
                                                           0)
-        return combined_img_Lane_segment, combined_img_Lane_detection, FinaleOutputImage, laneSlopeImage
+        return combined_img_Lane_segment, combined_img_Lane_detection, FinaleOutputImage, laneSlopeImage, seg_map_seg_map
     except Exception as e:
         print(f"An error occurred in segment: {e}")
-        return combined_img_Lane_segment, combined_img_Lane_detection, image, laneSlopeImage
+        return combined_img_Lane_segment, combined_img_Lane_detection, image, laneSlopeImage, seg_map_seg_map
 
 
 def util_draw_detections(boxes, scores, image, text=True):

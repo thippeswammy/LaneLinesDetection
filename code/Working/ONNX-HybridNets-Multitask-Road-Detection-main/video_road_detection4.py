@@ -3,10 +3,6 @@ import time
 
 import cv2
 import numpy as np
-import torch
-from ultralytics import YOLO
-import multiprocessing
-from websocket import frame_buffer
 
 from hybridnets import HybridNets, optimized_model
 
@@ -74,12 +70,10 @@ anchor_path = "models/hybridnets_384x512/anchors_384x512.npy"
 optimized_model(model_path)  # Remove unused nodes
 roadEstimator = HybridNets(model_path, anchor_path, conf_thres=0.5, iou_thres=0.5,
                            providers=['CUDAExecutionProvider', 'CPUExecutionProvider'])
-ZebraCrossingModel = YOLO(
-    "F:\RunningProjects\LaneLinesDetection\code\Working\ONNX-HybridNets-Multitask-Road-Detection-main\models"
-    "/ZebraCrossingTrain.pt")
-PersonModel = YOLO(
-    "F:\RunningProjects\LaneLinesDetection\code\Working\ONNX-HybridNets-Multitask-Road-Detection-main\models"
-    "/PersonTrain.pt")
+
+
+# ZebraCrossingModel = YOLO("./models/ZebraCrossingTrain.pt")
+# PersonModel = YOLO("./models/PersonTrain.pt")
 
 
 def FileHandling():
@@ -102,7 +96,7 @@ def FileHandling():
 
 def OnnxProcessing(newFrameImg):
     _, _, _ = roadEstimator(newFrameImg)
-    Lane_segment_img, Lane_detection_img, Finale_output_img, not_added = roadEstimator.draw_2D(newFrameImg)
+    Lane_segment_img, Lane_detection_img, Finale_output_img, not_added, _ = roadEstimator.draw_2D(newFrameImg)
     main_img = np.zeros_like(Lane_segment_img)
     newFrameImg = AddingSubImages(subImage=Lane_segment_img, mainImage=main_img, place="TL")
     newFrameImg = AddingSubImages(subImage=Lane_detection_img, mainImage=newFrameImg, place="TR")
@@ -116,7 +110,8 @@ def OnnxProcessing(newFrameImg):
 def run(count):
     FileHandling()
     if count <= 16:
-        cap = cv2.VideoCapture(f"F:/RunningProjects/LaneLinesDetection/InputVideo/video{count}.mp4")
+        # cap = cv2.VideoCapture(f"F:/RunningProjects/LaneLinesDetection/InputVideo/video{count}.mp4")
+        cap = cv2.VideoCapture(f"D:\downloadFiles\\front_3\\video{count}.mp4")
     else:
         cap = cv2.VideoCapture(f"F:/RunningProjects/LaneLinesDetection/InputVideo/video{count}.mov")
     start_time = 0
@@ -145,23 +140,23 @@ def run(count):
         # if time < 50:
         #     continue
         imgO = OnnxProcessing(new_frame)
-        imgY = YoloModelProcessing(new_frame, Models)
+        # imgY = YoloModelProcessing(new_frame, Models)
 
         cv2.imshow("all", imgO)
         # cv2.waitKey(0)
-        cv2.imshow("imgY", imgY)
+        # cv2.imshow("imgY", imgY)
         print("[", time, "]")
 
         out5.write(imgO)
-        out4.write(imgY)
+        out4.write(imgO)
     out5.release()
     out4.release()
 
 
 if __name__ == "__main__":
-    for i in range(7, 8):
-        if 3 <= i <= 6:
-            continue
+    for i in range(6, 7):
+        # if 3 <= i <= 5:
+        #     continue
         print("-" * 80, f"video{i}", '-' * 80)
         Start = time.time()
         run(i)

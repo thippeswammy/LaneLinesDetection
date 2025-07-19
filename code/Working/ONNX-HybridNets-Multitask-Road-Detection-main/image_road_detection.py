@@ -1,5 +1,5 @@
 import cv2
-from imread_from_url import imread_from_url
+# from imread_from_url import imread_from_url
 import os
 from hybridnets import HybridNets, optimized_model
 
@@ -26,7 +26,7 @@ roadEstimator = HybridNets(model_path, anchor_path, conf_thres=0.5, iou_thres=0.
 # Update road detector
 for i in range(6, 7):
     img = cv2.imread(
-        f"F:/RunningProjects/LaneLinesDetection/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/test_images/test{i}.jpg")
+        r"D:\WhatsApp\road1.png")
     seg_map, filtered_boxes, filtered_scores = roadEstimator(img)
     combined_img, Img, curveImg = roadEstimator.draw_2D(img)
     cv2.namedWindow("Road Detections1", cv2.WINDOW_NORMAL)

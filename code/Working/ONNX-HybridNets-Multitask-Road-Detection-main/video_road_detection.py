@@ -4,6 +4,7 @@ import time
 
 import cv2
 import numpy as np
+import pandas as pd
 
 # from ultralytics import YOLO
 from hybridnets import HybridNets, optimized_model
@@ -103,7 +104,7 @@ def FileHandling():
 def OnnxProcessing(newFrameImg, frame_number):
     print('=' * 73, 'Frame Numbers =', frame_number, '=' * 73)
     _, _, _ = roadEstimator(newFrameImg)
-    Lane_segment_img, Lane_detection_img, Finale_output_img, not_added = roadEstimator.draw_2D(newFrameImg)
+    Lane_segment_img, Lane_detection_img, Finale_output_img, not_added, seg_map = roadEstimator.draw_2D(newFrameImg)
     # results = PersonDetector.predict(newFrameImg, save=False, conf=0.7, stream=False)
     # for (x1, y1, x2, y2) in results[0].boxes.xyxy:
     #     x1, y1, x2, y2 = map(int, (x1, y1, x2, y2))
@@ -118,42 +119,111 @@ def OnnxProcessing(newFrameImg, frame_number):
     newFrameImg = AddingSubImages(subImage=Finale_output_img, mainImage=newFrameImg, place="BL")
     if not_added is not None:
         newFrameImg = AddingSubImages(subImage=not_added, mainImage=newFrameImg, place="BR")
-    return newFrameImg
+    return newFrameImg, seg_map
+
+
+def calculate_iou(predicted_mask, ground_truth_mask, img, i):
+    # cv2.imshow("predicted_mask", predicted_mask)
+    # cv2.imshow("ground_truth_mask", ground_truth_mask)
+
+    predicted_mask = (predicted_mask > 0.5).astype(np.uint8)
+    ground_truth_mask = (ground_truth_mask > 0.5).astype(np.uint8)
+
+    # print("calculate_iou=", np.unique(predicted_mask), np.unique(ground_truth_mask))
+    # print("calculate_iou=", predicted_mask.shape, ground_truth_mask.shape, img.shape)
+
+    overlay = img.copy()
+    overlay[(predicted_mask == 1) & (ground_truth_mask == 1)] = [0, 255, 0]  # Green for true positives
+    overlay[(predicted_mask == 0) & (ground_truth_mask == 1)] = [0, 0, 255]  # Red for false negatives
+    overlay[(predicted_mask == 1) & (ground_truth_mask == 0)] = [255, 0, 0]  # Blue for false positives
+
+    # cv2.imwrite(f"Outputs/images{i}.png", overlay)
+
+    # Ensure masks are binary or contain class labels 1 and 2
+    intersection = np.logical_and(predicted_mask == 1, ground_truth_mask == 1).sum()
+    union = np.logical_or(predicted_mask == 1, ground_truth_mask == 1).sum()
+    iou_class = intersection / union if union > 0 else 0
+
+    return iou_class  # Average IoU over both classes
 
 
 def run(count):
     FileHandling()
     if count <= 20:
-        cap = cv2.VideoCapture(f"F:/RunningProjects/LaneLinesDetection/InputVideo/video{count}.mp4")
+        cap = cv2.VideoCapture(r"D:\downloadFiles\front_3\TestingVideo\originalVideo.mp4")
+        cap2 = cv2.VideoCapture(r"D:\downloadFiles\front_3\TestingVideo\maskVideo.mp4")
     else:
-        cap = cv2.VideoCapture(f"F:/RunningProjects/LaneLinesDetection/InputVideo/video{count}.mov")
+        cap = cv2.VideoCapture(f"../../../InputVideo/video{count}.mov")
+        cap2 = cv2.VideoCapture(f"../../../InputVideo/video{count}.mov")
     start_time = 0
     cap.set(cv2.CAP_PROP_POS_FRAMES, start_time * 30)
+    cap2.set(cv2.CAP_PROP_POS_FRAMES, start_time * 30)
     frame_width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
     frame_height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
 
-    out1 = cv2.VideoWriter(filename=f'OutputVideo/Detected{count}.avi', fourcc=cv2.VideoWriter_fourcc(*'XVID'), fps=20,
-                           frameSize=(frame_width, frame_height))
+    out1 = cv2.VideoWriter(
+        filename=f'OutputVideo/Detected{count}.avi',
+        fourcc=cv2.VideoWriter_fourcc(*'XVID'),
+        fps=20,
+        frameSize=(frame_width, frame_height)
+    )
     cv2.namedWindow("Detected", cv2.WINDOW_NORMAL)
+
     frame_number = 1
-    while cap.isOpened():
+    total_iou = 0
+    valid_frames = 0
+
+    while cap.isOpened() and cap2.isOpened():
         if cv2.waitKey(1) == ord('q'):
             break
         try:
             ret, new_frame = cap.read()
+            ret, ground_truth = cap2.read()
+
             if not ret:
                 break
         except:
             continue
+
         if frame_number >= 0:
-            result = OnnxProcessing(new_frame, frame_number)
+            result, seg_map = OnnxProcessing(new_frame, frame_number)
+
+            if (ground_truth is not None) and True:
+                ground_truth = cv2.cvtColor(ground_truth, cv2.COLOR_BGRA2GRAY)
+                ground_truth_binary = (ground_truth > 10).astype(np.uint8)
+                ground_truth_binary_resized = cv2.resize(ground_truth_binary,
+                                                         (seg_map.shape[1], seg_map.shape[0]),
+                                                         interpolation=cv2.INTER_NEAREST
+                                                         )
+                # converted_image = np.zeros(
+                #     (ground_truth_binary_resized.shape[0], ground_truth_binary_resized.shape[1], 3), dtype=np.uint8)
+                # converted_image[ground_truth_binary_resized == 1] = [0, 0, 255]
+
+                predicted_mask = seg_map.copy()
+
+                new_frame = cv2.resize(new_frame, (seg_map.shape[1], seg_map.shape[0]),
+                                       interpolation=cv2.INTER_NEAREST)
+                ground_truth = cv2.resize(ground_truth, (seg_map.shape[1], seg_map.shape[0]),
+                                          interpolation=cv2.INTER_NEAREST)
+
+                # print(np.unique(predicted_mask), np.unique(ground_truth))
+                # print(predicted_mask.shape, ground_truth.shape, new_frame.shape)
+
+                iou = calculate_iou(predicted_mask, ground_truth, new_frame, frame_number)
+                total_iou += iou
+                valid_frames += 1
+
             cv2.putText(result, str(frame_number), (frame_width // 2 - 25, 70), cv2.FONT_HERSHEY_SIMPLEX, 1,
                         (255, 255, 255), 2, cv2.LINE_AA)
             cv2.imshow("Detected", result)
             out1.write(result)
-            # cv2.waitKey(0)
-        frame_number = frame_number + 1
+        frame_number += 1
+
     out1.release()
+
+    # Calculate average IoU
+    avg_iou = total_iou / valid_frames if valid_frames > 0 else 0
+    print(f"Average IoU: {avg_iou:.4f}")
     return frame_number
 
 
@@ -196,7 +266,7 @@ def redirect_console_output_to_file(file_name="txt"):
 
 
 if __name__ == "__main__":
-    for i in range(7, 8):
+    for i in range(2, 3):
         # if 3 <= i <= 6:
         #     continue
         print("-" * 79, f"video{i}", '-' * 79)
