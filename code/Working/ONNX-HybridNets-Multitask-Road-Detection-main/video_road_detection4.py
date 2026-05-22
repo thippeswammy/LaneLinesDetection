@@ -96,7 +96,7 @@ def FileHandling():
 
 def OnnxProcessing(newFrameImg):
     _, _, _ = roadEstimator(newFrameImg)
-    Lane_segment_img, Lane_detection_img, Finale_output_img, not_added, _ = roadEstimator.draw_2D(newFrameImg)
+    Lane_segment_img, Lane_detection_img, Finale_output_img, not_added = roadEstimator.draw_2D(newFrameImg)
     main_img = np.zeros_like(Lane_segment_img)
     newFrameImg = AddingSubImages(subImage=Lane_segment_img, mainImage=main_img, place="TL")
     newFrameImg = AddingSubImages(subImage=Lane_detection_img, mainImage=newFrameImg, place="TR")
@@ -154,9 +154,9 @@ def run(count):
 
 
 if __name__ == "__main__":
-    for i in range(6, 7):
-        # if 3 <= i <= 5:
-        #     continue
+    for i in range(15, 16):
+        if 3 <= i <= 6:
+            continue
         print("-" * 80, f"video{i}", '-' * 80)
         Start = time.time()
         run(i)

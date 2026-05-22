@@ -423,7 +423,7 @@ def lane_finding_pipeline(img):
 
 for i in range(9, 18):
     try:
-        video_file = VideoFileClip(f"D:\downloadFiles\\front_3/video{i}.mp4")
+        video_file = VideoFileClip(f"F:/RunningProjects/LaneLinesDetection/InputVideo/video{i}.mp4")
         output_clip = video_file.fl_image(lane_finding_pipeline)
         output_clip.write_videofile(f"OutputVideo/VideoB{i}.mp4", audio=False)
     except Exception:
