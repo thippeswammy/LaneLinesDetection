@@ -19,30 +19,27 @@ Our research, testing, and stabilization efforts span **six distinct repositorie
 Experience the real-time execution of our flagship **HybridNets Multi-Task** perception pipeline. Below are the actual demo videos showing the unified tracking and multi-panel diagnostic feeds running side-by-side:
 
 <div align="center">
-  <table width="100%" style="max-width: 1000px; border-collapse: collapse; border: none;">
-    <tr style="border: none;">
-      <td width="50%" align="center" style="border: none; padding: 12px; vertical-align: top;">
-        <h3>🏙️ City Driving</h3>
-        <p><em>Dense Traffic & Lane Shifting</em></p>
-        <video src="code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/OutputVideo/New%20folder%20(3)/Detected15.mp4" controls width="100%" muted style="max-width: 100%; border-radius: 8px;">
-          <source src="code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/OutputVideo/New%20folder%20(3)/Detected15.mp4" type="video/mp4">
-          Your browser does not support the HTML5 video tag.
-        </video>
-        <br/><br/>
-        <a href="code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/OutputVideo/New%20folder%20(3)/Detected15.mp4">📁 Play Video / View Repo File</a>
-      </td>
-      <td width="50%" align="center" style="border: none; padding: 12px; vertical-align: top;">
-        <h3>🌲 Forest Road</h3>
-        <p><em>Curves, Shadows & Lighting Shifts</em></p>
-        <video src="code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/OutputVideo/New%20folder%20(2)/all2.mp4" controls width="100%" muted style="max-width: 100%; border-radius: 8px;">
-          <source src="code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/OutputVideo/New%20folder%20(2)/all2.mp4" type="video/mp4">
-          Your browser does not support the HTML5 video tag.
-        </video>
-        <br/><br/>
-        <a href="code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/OutputVideo/New%20folder%20(2)/all2.mp4">📁 Play Video / View Repo File</a>
-      </td>
-    </tr>
-  </table>
+
+  <h3>🏙️ City Driving</h3>
+  <p><em>Dense Traffic & Lane Shifting</em></p>
+  <video src="code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/OutputVideo/New%20folder%20(3)/Detected15.mp4" controls width="80%" muted style="max-width: 100%; border-radius: 8px;">
+    Your browser does not support the HTML5 video tag.
+  </video>
+  <p>
+    <a href="code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/OutputVideo/New%20folder%20(3)/Detected15.mp4">📁 Play Video / View Repo File</a>
+  </p>
+
+  <br/>
+
+  <h3>🌲 Forest Road</h3>
+  <p><em>Curves, Shadows & Lighting Shifts</em></p>
+  <video src="code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/OutputVideo/New%20folder%20(2)/all2.mp4" controls width="80%" muted style="max-width: 100%; border-radius: 8px;">
+    Your browser does not support the HTML5 video tag.
+  </video>
+  <p>
+    <a href="code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/OutputVideo/New%20folder%20(2)/all2.mp4">📁 Play Video / View Repo File</a>
+  </p>
+
 </div>
 
 ---
