@@ -18,20 +18,13 @@ Additionally, this repository has been extended to support **auxiliary YOLO mode
 
 Experience the real-time execution of our flagship **HybridNets Multi-Task** perception pipeline. Below are the actual demo videos showing the unified tracking and multi-panel diagnostic feeds running side-by-side:
 
-<div align="center">
-  <table border="0" cellspacing="0" cellpadding="5" style="border-collapse: collapse; border: none; width: 100%;">
-    <tr style="border: none;">
-      <td width="50%" align="center" style="border: none; padding: 10px;">
-        <h4 style="margin-bottom: 12px;">City Driving (Dense Traffic & Lane Shifting)</h4>
-        <video src="https://media.githubusercontent.com/media/thippeswammy/LaneLinesDetection/master/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/OutputVideo/New%20folder%20(3)/Detected15.mp4" width="100%" controls autoplay loop muted style="border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);"></video>
-      </td>
-      <td width="50%" align="center" style="border: none; padding: 10px;">
-        <h4 style="margin-bottom: 12px;">Forest Road (Curves, Shadows & Lighting Shifts)</h4>
-        <video src="https://media.githubusercontent.com/media/thippeswammy/LaneLinesDetection/master/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/OutputVideo/New%20folder%20(2)/all2.mp4" width="100%" controls autoplay loop muted style="border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);"></video>
-      </td>
-    </tr>
-  </table>
-</div>
+### 🏙️ City Driving (Dense Traffic & Lane Shifting)
+<video src="https://media.githubusercontent.com/media/thippeswammy/LaneLinesDetection/master/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/OutputVideo/New%20folder%20(3)/Detected15.mp4" width="100%" controls autoplay loop muted style="border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);"></video>
+
+<br/>
+
+### 🌲 Forest Road (Curves, Shadows & Lighting Shifts)
+<video src="https://media.githubusercontent.com/media/thippeswammy/LaneLinesDetection/master/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/OutputVideo/New%20folder%20(2)/all2.mp4" width="100%" controls autoplay loop muted style="border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);"></video>
 
 ---
 
