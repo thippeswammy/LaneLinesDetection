@@ -20,12 +20,14 @@ Experience the real-time execution of our flagship **HybridNets Multi-Task** per
 
 
 ### 🏙️ City Driving (Dense Traffic & Lane Shifting)
-<video src="code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/OutputVideo/New%20folder%20(3)/Detected15.mp4?raw=true" width="100%" controls autoplay loop muted style="border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);"></video>
+
+https://media.githubusercontent.com/media/thippeswammy/LaneLinesDetection/master/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/OutputVideo/New%20folder%20(3)/Detected15.mp4
 
 <br/>
 
 ### 🌲 Forest Road (Curves, Shadows & Lighting Shifts)
-<video src="code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/OutputVideo/New%20folder%20(2)/all2.mp4?raw=true" width="100%" controls autoplay loop muted style="border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);"></video>
+
+https://media.githubusercontent.com/media/thippeswammy/LaneLinesDetection/master/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/OutputVideo/New%20folder%20(2)/all2.mp4
 
 ---
 
