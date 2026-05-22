@@ -26,24 +26,20 @@ Experience the real-time execution of our flagship **HybridNets Multi-Task** per
         <p><em>Dense Traffic & Lane Shifting</em></p>
         <video src="OutputVideo/New%20folder%20(3)/Detected15.mp4" controls width="100%" muted style="max-width: 100%; border-radius: 8px;">
           <source src="OutputVideo/New%20folder%20(3)/Detected15.mp4" type="video/mp4">
-          <source src="https://media.githubusercontent.com/media/thippeswammy/LaneLinesDetection/master/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/OutputVideo/New%20folder%20(3)/Detected15.mp4" type="video/mp4">
           Your browser does not support the HTML5 video tag.
         </video>
         <br/><br/>
-        <a href="OutputVideo/New%20folder%20(3)/Detected15.mp4">📁 Local File Path</a> | 
-        <a href="https://media.githubusercontent.com/media/thippeswammy/LaneLinesDetection/master/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/OutputVideo/New%20folder%20(3)/Detected15.mp4">🌐 GitHub LFS Link</a>
+        <a href="OutputVideo/New%20folder%20(3)/Detected15.mp4">📁 Play Video / View Repo File</a>
       </td>
       <td width="50%" align="center" style="border: none; padding: 12px; vertical-align: top;">
         <h3>🌲 Forest Road</h3>
         <p><em>Curves, Shadows & Lighting Shifts</em></p>
         <video src="OutputVideo/New%20folder%20(2)/all2.mp4" controls width="100%" muted style="max-width: 100%; border-radius: 8px;">
           <source src="OutputVideo/New%20folder%20(2)/all2.mp4" type="video/mp4">
-          <source src="https://media.githubusercontent.com/media/thippeswammy/LaneLinesDetection/master/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/OutputVideo/New%20folder%20(2)/all2.mp4" type="video/mp4">
           Your browser does not support the HTML5 video tag.
         </video>
         <br/><br/>
-        <a href="OutputVideo/New%20folder%20(2)/all2.mp4">📁 Local File Path</a> | 
-        <a href="https://media.githubusercontent.com/media/thippeswammy/LaneLinesDetection/master/code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/OutputVideo/New%20folder%20(2)/all2.mp4">🌐 GitHub LFS Link</a>
+        <a href="OutputVideo/New%20folder%20(2)/all2.mp4">📁 Play Video / View Repo File</a>
       </td>
     </tr>
   </table>
