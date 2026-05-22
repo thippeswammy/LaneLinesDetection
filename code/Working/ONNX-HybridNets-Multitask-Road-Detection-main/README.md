@@ -23,12 +23,12 @@ Experience the real-time execution of our flagship **HybridNets Multi-Task** per
     <tr style="border: none;">
       <td width="50%" align="center" style="border: none; padding: 10px;">
         <h4 style="margin-bottom: 12px;">City Driving (Dense Traffic & Lane Shifting)</h4>
-        <video src="OutputVideo/New folder (3)/Detected15.mp4" width="100%" controls autoplay loop muted style="border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);"></video>
+        <video src="OutputVideo/New%20folder%20(3)/Detected15.mp4" width="100%" controls autoplay loop muted style="border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);"></video>
         <br/>
       </td>
       <td width="50%" align="center" style="border: none; padding: 10px;">
         <h4 style="margin-bottom: 12px;">Forest Road (Curves, Shadows & Lighting Shifts)</h4>
-        <video src="OutputVideo/New folder (2)/all2.mp4" width="100%" controls autoplay loop muted style="border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);"></video>
+        <video src="OutputVideo/New%20folder%20(2)/all2.mp4" width="100%" controls autoplay loop muted style="border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);"></video>
         <br/>
       </td>
     </tr>
