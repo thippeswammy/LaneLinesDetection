@@ -1,12 +1,13 @@
-*.onnx filter=lfs diff=lfs merge=lfs -text
-*.zip filter=lfs diff=lfs merge=lfs -text
-*.mp4 filter=lfs diff=lfs merge=lfs -text
-*.avi filter=lfs diff=lfs merge=lfs -text
-*.mov filter=lfs diff=lfs merge=lfs -text
-*.pt filter=lfs diff=lfs merge=lfs -text
-*.h5 filter=lfs diff=lfs merge=lfs -text
-*.bin filter=lfs diff=lfs merge=lfs -text
-*.pb filter=lfs diff=lfs merge=lfs -text
+# Standardized text line endings across platforms
+* text=auto
+*.py text eol=lf
+*.md text eol=lf
+*.sh text eol=lf
 
-"code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/OutputVideo/New folder (3)/Detected15.mp4" -filter -diff -merge
-"code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/OutputVideo/New folder (2)/all2.mp4" -filter -diff -merge
+# Binary assets kept in repo (demo GIFs, compressed showcase MP4s, images)
+*.gif binary
+*.mp4 binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pdf binary

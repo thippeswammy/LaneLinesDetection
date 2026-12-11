@@ -1,0 +1,126 @@
+import onnxruntime
+
+from .utils import *
+
+
+class HybridNets:
+    def __init__(self, model_path, anchor_path, conf_thres=0.5, iou_thres=0.5, providers=['CUDAExecutionProvider']):
+        self.initialize_model(model_path, anchor_path, conf_thres, iou_thres, providers)
+
+    def __call__(self, image):
+        return self.estimate_road(image)
+
+    def initialize_model(self, model_path, anchor_path, conf_thres=0.5, iou_thres=0.5,
+                         providers=['CUDAExecutionProvider']):
+        self.session = onnxruntime.InferenceSession(model_path, providers=providers)
+        self.conf_thres = conf_thres
+        self.iou_thres = iou_thres
+
+        self.anchors = np.squeeze(np.load(anchor_path))
+
+        self.get_input_details()
+        self.get_output_details()
+
+    def estimate_road(self, image):
+        input_tensor = self.prepare_input(image)
+        outputs = self.inference(input_tensor)
+        self.seg_map, self.filtered_boxes, self.filtered_scores = self.process_output(outputs)
+        return self.seg_map, self.filtered_boxes, self.filtered_scores
+
+    def prepare_input(self, image):
+        self.img_height, self.img_width = image.shape[:2]
+        input_img = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+        input_img = cv2.resize(input_img, (self.input_width, self.input_height))
+
+        mean = [0.485, 0.456, 0.406]
+        std = [0.229, 0.224, 0.225]
+        input_img = ((input_img / 255.0 - mean) / std)
+        input_img = input_img.transpose(2, 0, 1)
+        input_tensor = input_img[np.newaxis, :, :, :].astype(np.float32)
+
+        return input_tensor
+
+    def inference(self, input_tensor):
+        outputs = self.session.run(self.output_names, {self.input_names[0]: input_tensor})
+        return outputs
+
+    def process_output(self, outputs):
+        seg_map = np.squeeze(np.argmax(outputs[self.output_names.index("segmentation")], axis=1))
+
+        scores = np.squeeze(outputs[self.output_names.index("classification")])
+        boxes = np.squeeze(outputs[self.output_names.index("regression")])
+
+        filtered_boxes, filtered_scores = self.process_detections(scores, boxes)
+
+        return seg_map, filtered_boxes, filtered_scores
+
+    def process_detections(self, scores, boxes):
+        transformed_boxes = transform_boxes(boxes, self.anchors)
+
+        filtered_boxes = transformed_boxes[scores > self.conf_thres]
+        filtered_scores = scores[scores > self.conf_thres]
+
+        filtered_boxes[:, [0, 2]] *= self.img_width / self.input_width
+        filtered_boxes[:, [1, 3]] *= self.img_height / self.input_height
+
+        filtered_boxes, filtered_scores = nms_fast(filtered_boxes, filtered_scores, self.iou_thres)
+
+        return filtered_boxes, filtered_scores
+
+    def draw_segmentation(self, image, alpha=0.5):
+        return util_draw_seg(self.seg_map, image, alpha)
+
+    def draw_boxes(self, image, text=True):
+        return util_draw_detections(self.filtered_boxes, self.filtered_scores, image, text)
+
+    def draw_2D(self, image, alpha=0.5, text=True):
+        combined_img_Lane_segment, combined_img_Lane_detection, FinaleOutputImage, NotAdded, seg_map = self.draw_segmentation(
+            image, alpha)
+        combined_img_Lane_segment = self.draw_boxes(combined_img_Lane_segment, text)
+        return combined_img_Lane_segment, combined_img_Lane_detection, FinaleOutputImage, NotAdded, seg_map
+
+    def draw_bird_eye(self, image, horizon_points):
+        seg_map = self.draw_2D(image, 0.00001, text=False)
+        return util_draw_bird_eqye_view(seg_map, horizon_points)
+
+    def draw_all(self, image, horizon_points, alpha=0.5):
+        front_view = self.draw_segmentation(image, alpha)
+        front_view = self.draw_boxes(front_view)
+
+        bird_eye_view = self.draw_bird_eye(image, horizon_points)
+
+        combined_img = np.hstack((front_view, bird_eye_view))
+
+        return combined_img
+
+    def get_input_details(self):
+        model_inputs = self.session.get_inputs()
+        self.input_names = [model_inputs[i].name for i in range(len(model_inputs))]
+        self.input_shape = model_inputs[0].shape
+        self.input_height = self.input_shape[2]
+        self.input_width = self.input_shape[3]
+
+    def get_output_details(self):
+        model_outputs = self.session.get_outputs()
+        self.output_names = [model_outputs[i].name for i in range(len(model_outputs))]
+
+
+if __name__ == '__main__':
+    from imread_from_url import imread_from_url
+    from remove_unused_nodes import optimized_model
+
+    model_path = "../models/hybridnets_384x512/hybridnets_384x512.onnx"
+    anchor_path = "../models/hybridnets_384x512/anchors_384x512.npy"
+
+    optimized_model(model_path)
+    roadEstimator = HybridNets(model_path, anchor_path, conf_thres=0.5, iou_thres=0.5,
+                               providers=['CUDAExecutionProvider', 'CPUExecutionProvider'])
+
+    img = imread_from_url("https://github.com/datvuthanh/HybridNets/blob/main/demo/image/1.jpg?raw=true")
+
+    seg_map, filtered_boxes, filtered_scores = roadEstimator(img)
+
+    combined_img = roadEstimator.draw_all(img)
+    cv2.namedWindow("Output", cv2.WINDOW_NORMAL)
+    cv2.imshow("Output", combined_img)
+    cv2.waitKey(0)

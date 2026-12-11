@@ -1,10 +1,45 @@
-*.bin
-code/Working/ONNX-HybridNets-Multitask-Road-Detection-main/models/
+# ==============================================================================
+# Large Input Videos, Generated Outputs & Raw Datasets (Never Commit)
+# ==============================================================================
+InputVideo/
+data/videos/
+data/datasets/
+**/OutputVideo/
+**/Outputs/
+**/data_set/
+**/*.avi
+**/*.mov
+**/*.mkv
+**/*.mp4
+!assets/demos/*.mp4
+**/*.zip
+**/*.tar.gz
+
+# ==============================================================================
+# Model Weights & Checkpoints (Download via method READMEs)
+# ==============================================================================
+**/*.onnx
+**/*.pt
+**/*.pth
+**/*.h5
+**/*.pb
+**/*.bin
+**/*.ckpt*
+**/models/hybridnets_*/
+**/models/pretrained_models/
+**/models/onnx_models/
+**/models/saved_model/
+
+# ==============================================================================
+# Runtime State, Logs, Jupyter Checkpoints & IDE Artifacts
+# ==============================================================================
+**/FilesData/
+**/document/console*.txt
+dump/
+**/.ipynb_checkpoints/
+**/__pycache__/
+*.py[cod]
 .idea/
-code/Working/Road-segmentation-UNET-model-main/models/pretrained_models/*
-code/Working/Road-segmentation-UNET-model-main/models/pretrained_models
-dump/*
-code/Working/Road-segmentation-UNET-model-main/models/onnx_models/
-code/Working/Road-segmentation-UNET-model-main/__pycache__/
-__pycache__/
-*.pyc
+.vscode/
+.DS_Store
+Thumbs.db
