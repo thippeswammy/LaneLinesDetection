@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 2,
+  "owner": "thippeswammy",
+  "repo": "LaneLinesDetection",
+  "updatedAt": "2026-12-12T15:30:45Z",
+  "items": [
+    {
+      "type": "video",
+      "repoPath": "assets/demos/hybridnets_city_driving.mp4",
+      "poster": "hybridnets_city_driving.poster.webp",
+      "title": "04 \u00b7 HybridNets Multi-Task ONNX \u2014 City Driving (Road + Lanes + Vehicles)",
+      "width": 1280,
+      "height": 720,
+      "duration": 11.9,
+      "hasAudio": false
+    },
+    {
+      "type": "video",
+      "src": "hybridnets_forest_multipanel.mp4",
+      "poster": "hybridnets_forest_multipanel.poster.webp",
+      "title": "04 \u00b7 HybridNets Multi-Task ONNX \u2014 Forest 4-Quadrant Diagnostic HUD",
+      "width": 960,
+      "height": 540,
+      "duration": 59.95,
+      "hasAudio": false
+    },
+    {
+      "type": "video",
+      "src": "hybridnets_bev_demo.mp4",
+      "poster": "hybridnets_bev_demo.poster.webp",
+      "title": "04 \u00b7 HybridNets Multi-Task ONNX \u2014 Bird's-Eye View (BEV) Projection",
+      "width": 888,
+      "height": 320,
+      "duration": 6.9,
+      "hasAudio": false,
+      "fit": "contain"
+    },
+    {
+      "type": "video",
+      "src": "unet_road_segmentation.mp4",
+      "poster": "unet_road_segmentation.poster.webp",
+      "title": "03 \u00b7 U-Net Road Segmentation (ONNX) \u2014 Semantic Driveable Area Inference",
+      "width": 880,
+      "height": 480,
+      "duration": 30.0,
+      "hasAudio": false
+    },
+    {
+      "type": "video",
+      "src": "curved_lane_history_search.mp4",
+      "poster": "curved_lane_history_search.poster.webp",
+      "title": "02B \u00b7 Curved Lanes (history-search) \u2014 Prior-Frame Polynomial Tracking",
+      "width": 480,
+      "height": 270,
+      "duration": 9.0,
+      "hasAudio": false
+    },
+    {
+      "type": "video",
+      "src": "curved_lane_hls_sobel.mp4",
+      "poster": "curved_lane_hls_sobel.poster.webp",
+      "title": "02A \u00b7 Curved Lanes (hls-sobel-interactive) \u2014 BEV Sliding Window & Polyfit",
+      "width": 444,
+      "height": 250,
+      "duration": 10.0,
+      "hasAudio": false
+    },
+    {
+      "type": "image",
+      "src": "curved_lane_ycrcb_queue.webp",
+      "title": "02C \u00b7 Curved Lanes (ycrcb-queue-smoothed) \u2014 Shadow-Resilient Queue Smoothing",
+      "width": 632,
+      "height": 388,
+      "fit": "contain"
+    },
+    {
+      "type": "image",
+      "repoPath": "methods/01-straight-lane-hough/laneLines_thirdPass.jpg",
+      "title": "01 \u00b7 Straight Lane Hough (01-straight-lane-hough) \u2014 Canny + ROI Extrapolation",
+      "width": 960,
+      "height": 540,
+      "fit": "contain"
+    }
+  ]
+}
