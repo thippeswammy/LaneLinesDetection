@@ -28,7 +28,7 @@
       "type": "video",
       "src": "hybridnets_bev_demo.mp4",
       "poster": "hybridnets_bev_demo.poster.webp",
-      "title": "04 \u00b7 HybridNets Multi-Task ONNX \u2014 Bird's-Eye View (BEV) Projection",
+      "title": "04 \u00b7 HybridNets bird's-eye view: upstream demo from ibaiGorordo's ONNX-HybridNets",
       "width": 888,
       "height": 320,
       "duration": 6.9,
@@ -39,7 +39,7 @@
       "type": "video",
       "src": "unet_road_segmentation.mp4",
       "poster": "unet_road_segmentation.poster.webp",
-      "title": "03 \u00b7 U-Net Road Segmentation (ONNX) \u2014 Semantic Driveable Area Inference",
+      "title": "03 \u00b7 U-Net road segmentation: demo from the upstream U-Net project",
       "width": 880,
       "height": 480,
       "duration": 30.0,
@@ -49,7 +49,7 @@
       "type": "video",
       "src": "curved_lane_history_search.mp4",
       "poster": "curved_lane_history_search.poster.webp",
-      "title": "02B \u00b7 Curved Lanes (history-search) \u2014 Prior-Frame Polynomial Tracking",
+      "title": "02B \u00b7 Curved lanes, history search: demo from OanaGaskey's Lane-Lines-Detection",
       "width": 480,
       "height": 270,
       "duration": 9.0,
@@ -59,7 +59,7 @@
       "type": "video",
       "src": "curved_lane_hls_sobel.mp4",
       "poster": "curved_lane_hls_sobel.poster.webp",
-      "title": "02A \u00b7 Curved Lanes (hls-sobel-interactive) \u2014 BEV Sliding Window & Polyfit",
+      "title": "02A \u00b7 Curved lanes, HLS and Sobel: upstream demo",
       "width": 444,
       "height": 250,
       "duration": 10.0,
@@ -68,7 +68,7 @@
     {
       "type": "image",
       "src": "curved_lane_ycrcb_queue.webp",
-      "title": "02C \u00b7 Curved Lanes (ycrcb-queue-smoothed) \u2014 Shadow-Resilient Queue Smoothing",
+      "title": "02C \u00b7 Curved lanes, YCrCb queue smoothing: output from UjjwalSaxena's project",
       "width": 632,
       "height": 388,
       "fit": "contain"
@@ -76,7 +76,7 @@
     {
       "type": "image",
       "repoPath": "methods/01-straight-lane-hough/laneLines_thirdPass.jpg",
-      "title": "01 \u00b7 Straight Lane Hough (01-straight-lane-hough) \u2014 Canny + ROI Extrapolation",
+      "title": "01 \u00b7 Straight lanes with Hough: sample image from the Udacity starter project",
       "width": 960,
       "height": 540,
       "fit": "contain"
