@@ -23,18 +23,16 @@ Real-time simultaneous **driveable area segmentation**, **lane line detection**,
     <tr style="border: none;">
       <td width="50%" align="center" style="border: none; padding: 12px; vertical-align: top;">
         <h3>🏙️ City Driving — Dense Traffic &amp; Lane Shifts</h3>
-        <img src="assets/demos/hybridnets_city_driving.gif" width="100%" alt="HybridNets City Driving Demo"/>
+        <a href="https://thippeswammy.github.io/LaneLinesDetection/#demos"><img src="assets/portfolio/hybridnets_city_driving.poster.webp" width="100%" alt="HybridNets City Driving Demo"/></a>
         <br/><br/>
-        <a href="assets/demos/hybridnets_city_driving.gif">🎞️ Animated GIF</a> &nbsp;|&nbsp;
-        <a href="assets/demos/hybridnets_city_driving.mp4">🎥 Full HD Demo (MP4)</a> &nbsp;|&nbsp;
+                <a href="assets/portfolio/hybridnets_city_driving.mp4">🎥 Full HD Demo (MP4)</a> &nbsp;|&nbsp;
         <a href="methods/04-hybridnets-multitask-onnx/README.md">📖 Flagship Docs</a>
       </td>
       <td width="50%" align="center" style="border: none; padding: 12px; vertical-align: top;">
         <h3>🌲 Forest Road — 4-Quadrant Diagnostic Dashboard</h3>
-        <img src="assets/demos/hybridnets_forest_multipanel.gif" width="100%" alt="HybridNets Forest Road Multi-Panel Demo"/>
+        <a href="https://thippeswammy.github.io/LaneLinesDetection/#demos"><img src="assets/portfolio/hybridnets_forest_multipanel.poster.webp" width="100%" alt="HybridNets Forest Road Multi-Panel Demo"/></a>
         <br/><br/>
-        <a href="assets/demos/hybridnets_forest_multipanel.gif">🎞️ Animated GIF</a> &nbsp;|&nbsp;
-        <a href="assets/demos/hybridnets_forest_multipanel.mp4">🎥 Full HD Demo (MP4)</a> &nbsp;|&nbsp;
+                <a href="assets/portfolio/hybridnets_forest_multipanel.mp4">🎥 Full HD Demo (MP4)</a> &nbsp;|&nbsp;
         <a href="methods/04-hybridnets-multitask-onnx/README.md">📖 Flagship Docs</a>
       </td>
     </tr>
@@ -166,7 +164,7 @@ LaneLinesDetection/
 | Asset Type | Git Policy | Location / Instructions |
 | :--- | :--- | :--- |
 | **Source Code, Notebooks, Docs** | ✅ Tracked in Git | `methods/`, `experiments/`, `scripts/` |
-| **Showcase GIFs &amp; Compressed Demos** | ✅ Tracked in Git | `assets/demos/` (web-optimized, no Git LFS needed) |
+| **Web-Ready H.264 Demos &amp; WebP Posters** | ✅ Tracked in Git | `assets/portfolio/` (web-optimized, no Git LFS needed) |
 | **Raw Dashcam Input Videos** | 🚫 Gitignored | Place locally in `data/videos/` (see [`data/README.md`](data/README.md)) |
 | **Model Weights (`.onnx`, `.pt`, `.h5`)** | 🚫 Gitignored | Download locally per [`models/README.md`](methods/04-hybridnets-multitask-onnx/models/README.md) |
 | **Generated Outputs &amp; Checkpoints** | 🚫 Gitignored | `OutputVideo/`, `FilesData/`, `.ipynb_checkpoints/` |
