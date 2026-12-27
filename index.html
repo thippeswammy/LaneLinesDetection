@@ -10,7 +10,7 @@
   <meta property="og:title" content="LaneLinesDetection: Road and Lane Detection from Hough Lines to HybridNets">
   <meta property="og:description" content="Four stages of road and lane detection in one repository: Canny + Hough lines, bird&#x27;s-eye-view sliding-window curve fitting and U-Net road segmentation built on open-source projects, and a HybridNets ONNX pipeline with the owner&#x27;s lane post-processing, 4-panel view, optional YOLO overlays and IoU check.">
   <meta property="og:url" content="https://thippeswammy.github.io/LaneLinesDetection/">
-  <meta property="og:image" content="https://thippeswammy.github.io/LaneLinesDetection/assets/hybridnets_city_driving.poster.webp">
+  <meta property="og:image" content="https://thippeswammy.github.io/LaneLinesDetection/assets/portfolio/hybridnets_city_driving.poster.webp">
   <link rel="canonical" href="https://thippeswammy.github.io/LaneLinesDetection/">
   <link rel="icon" href="https://avatars.githubusercontent.com/u/73697198?v=4">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -266,7 +266,7 @@
       <div class="btns"><a class="btn primary" href="https://github.com/thippeswammy/LaneLinesDetection"><svg viewBox="0 0 24 24"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>Code on GitHub</a><a class="btn" href="https://github.com/thippeswammy/LaneLinesDetection/blob/master/methods/04-hybridnets-multitask-onnx/README.md">Stage 4 docs</a></div>
       <div class="tags"><span class="tag">Python</span><span class="tag">OpenCV</span><span class="tag">NumPy</span><span class="tag">TensorFlow / Keras</span><span class="tag">ONNX Runtime</span><span class="tag">CUDA</span><span class="tag">HybridNets</span><span class="tag">Ultralytics YOLO</span></div>
     </div>
-    <div class="hero-right reveal"><figure class="hero-art"><img src="assets/hybridnets_city_driving.poster.webp" alt="LaneLinesDetection preview" loading="eager"><div class="cap">LaneLinesDetection</div></figure></div>
+    <div class="hero-right reveal"><figure class="hero-art"><img src="assets/portfolio/hybridnets_city_driving.poster.webp" alt="LaneLinesDetection preview" loading="eager"><div class="cap">LaneLinesDetection</div></figure></div>
   </div>
   <div class="hero-meta reveal"><div class="metrics"><div class="metric"><b>4 stages</b><span>classical CV to multi-task deep learning</span></div><div class="metric"><b>6</b><span>method folders you can run and compare</span></div><div class="metric"><b>3 outputs</b><span>road area, lane lines and vehicle boxes per HybridNets pass</span></div><div class="metric"><b>4 panels</b><span>in the Stage 4 diagnostic video view</span></div></div></div>
 </div>
@@ -313,8 +313,8 @@
     <div class="part-head reveal"><div class="part-num">03</div><div><div class="kicker">Stage 4 demo</div><h2>HybridNets multi-task inference</h2></div></div>
     <div class="reveal"><p class="lead">Output of <code>video_road_detection.py</code>, which writes the 4-panel view. Click play to start a clip.</p>
     <div class="grid2">
-  <div class="fig-wrap"><figure class="shot"><video src="assets/hybridnets_city_driving.mp4" poster="assets/hybridnets_city_driving.poster.webp" controls muted playsinline preload="metadata"></video></figure><figcaption><b>City driving</b> · 4-panel view: road area, lane lines and vehicle boxes from one HybridNets pass (12 s clip)</figcaption></div>
-  <div class="fig-wrap"><figure class="shot"><video src="assets/hybridnets_forest_multipanel.mp4" poster="assets/hybridnets_forest_multipanel.poster.webp" controls muted playsinline preload="metadata"></video></figure><figcaption><b>Forest road</b> · 4-panel view: overlay, lane mask, fitted lane points, lane position plot (60 s clip)</figcaption></div>
+  <div class="fig-wrap"><figure class="shot"><video src="assets/portfolio/hybridnets_city_driving.mp4" poster="assets/portfolio/hybridnets_city_driving.poster.webp" controls muted playsinline preload="metadata"></video></figure><figcaption><b>City driving</b> · 4-panel view: road area, lane lines and vehicle boxes from one HybridNets pass (12 s clip)</figcaption></div>
+  <div class="fig-wrap"><figure class="shot"><video src="assets/portfolio/hybridnets_forest_multipanel.mp4" poster="assets/portfolio/hybridnets_forest_multipanel.poster.webp" controls muted playsinline preload="metadata"></video></figure><figcaption><b>Forest road</b> · 4-panel view: overlay, lane mask, fitted lane points, lane position plot (60 s clip)</figcaption></div>
 </div>
 <h3 style="margin-top: 34px;">The 4-panel diagnostic view</h3>
 <div class="grid2" style="margin-top: 12px;">
@@ -340,11 +340,11 @@
     <div class="reveal"><p class="lead">These clips and images are stored in this repository, but they come from the open-source projects each stage is built on (see Credits), not from runs of this repo's own code. They show what each method looks like.</p>
     <div class="grid3">
   <div class="fig-wrap"><figure class="shot"><img src="assets/stage1_hough.jpg" alt="Hough lane lines on a sample road image" loading="lazy"></figure><figcaption><b>01 · Straight lanes (Hough)</b> · sample output image from the Udacity starter project</figcaption></div>
-  <div class="fig-wrap"><figure class="shot"><video src="assets/curved_lane_hls_sobel.mp4" poster="assets/curved_lane_hls_sobel.poster.webp" controls muted playsinline preload="metadata"></video></figure><figcaption><b>02A · HLS / Sobel</b> · upstream demo of the sliding-window method</figcaption></div>
-  <div class="fig-wrap"><figure class="shot"><video src="assets/curved_lane_history_search.mp4" poster="assets/curved_lane_history_search.poster.webp" controls muted playsinline preload="metadata"></video></figure><figcaption><b>02B · History search</b> · demo from OanaGaskey's Lane-Lines-Detection</figcaption></div>
-  <div class="fig-wrap"><figure class="shot"><img src="assets/curved_lane_ycrcb_queue.webp" alt="YCrCb queue-smoothed lane output" loading="lazy"></figure><figcaption><b>02C · YCrCb queue-smoothed</b> · output from UjjwalSaxena's project</figcaption></div>
-  <div class="fig-wrap"><figure class="shot"><video src="assets/unet_road_segmentation.mp4" poster="assets/unet_road_segmentation.poster.webp" controls muted playsinline preload="metadata"></video></figure><figcaption><b>03 · U-Net</b> · road-mask demo from the upstream U-Net project</figcaption></div>
-  <div class="fig-wrap"><figure class="shot"><video src="assets/hybridnets_bev_demo.mp4" poster="assets/hybridnets_bev_demo.poster.webp" controls muted playsinline preload="metadata"></video></figure><figcaption><b>04 · HybridNets BEV</b> · bird's-eye-view demo from ibaiGorordo's ONNX-HybridNets</figcaption></div>
+  <div class="fig-wrap"><figure class="shot"><video src="assets/portfolio/curved_lane_hls_sobel.mp4" poster="assets/portfolio/curved_lane_hls_sobel.poster.webp" controls muted playsinline preload="metadata"></video></figure><figcaption><b>02A · HLS / Sobel</b> · upstream demo of the sliding-window method</figcaption></div>
+  <div class="fig-wrap"><figure class="shot"><video src="assets/portfolio/curved_lane_history_search.mp4" poster="assets/portfolio/curved_lane_history_search.poster.webp" controls muted playsinline preload="metadata"></video></figure><figcaption><b>02B · History search</b> · demo from OanaGaskey's Lane-Lines-Detection</figcaption></div>
+  <div class="fig-wrap"><figure class="shot"><img src="assets/portfolio/curved_lane_ycrcb_queue.webp" alt="YCrCb queue-smoothed lane output" loading="lazy"></figure><figcaption><b>02C · YCrCb queue-smoothed</b> · output from UjjwalSaxena's project</figcaption></div>
+  <div class="fig-wrap"><figure class="shot"><video src="assets/portfolio/unet_road_segmentation.mp4" poster="assets/portfolio/unet_road_segmentation.poster.webp" controls muted playsinline preload="metadata"></video></figure><figcaption><b>03 · U-Net</b> · road-mask demo from the upstream U-Net project</figcaption></div>
+  <div class="fig-wrap"><figure class="shot"><video src="assets/portfolio/hybridnets_bev_demo.mp4" poster="assets/portfolio/hybridnets_bev_demo.poster.webp" controls muted playsinline preload="metadata"></video></figure><figcaption><b>04 · HybridNets BEV</b> · bird's-eye-view demo from ibaiGorordo's ONNX-HybridNets</figcaption></div>
 </div>
 <h3 style="margin-top: 34px;">Inside the classical curved-lane pipeline</h3>
 <p class="muted" style="margin-bottom: 12px;">From <code>history-search/output_images/</code>, images that came with OanaGaskey's project: the perspective warp checked on straight lane lines, then sliding-window boxes and the fitted 2nd-order curves.</p>

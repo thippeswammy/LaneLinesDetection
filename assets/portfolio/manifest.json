@@ -6,13 +6,13 @@
   "items": [
     {
       "type": "video",
-      "repoPath": "assets/demos/hybridnets_city_driving.mp4",
       "poster": "hybridnets_city_driving.poster.webp",
       "title": "04 \u00b7 HybridNets Multi-Task ONNX \u2014 City Driving (Road + Lanes + Vehicles)",
       "width": 1280,
       "height": 720,
       "duration": 11.9,
-      "hasAudio": false
+      "hasAudio": false,
+      "src": "hybridnets_city_driving.mp4"
     },
     {
       "type": "video",
